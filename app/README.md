@@ -105,7 +105,7 @@ Ces commandes sont autonomes et fonctionnent sans navigateur, sans console de je
 - src/infrastructure/ : références d’assets, audio et préférences locales.
 - public/assets/ : ressources distribuées avec l’application, sans lien vers prototype/.
 - tests/ : règles, invariants et frontières entre les couches.
-- scripts/ : serveur local, contrôle de syntaxe et simulation.
+- scripts/ : serveur local, contrôle de syntaxe, simulation et contrôles dans Chromium (`board-readability.mjs` : lisibilité de chaque plateau à cinq tailles ; `play-through-ui.mjs` : partie entière jouée par clics ; Playwright nécessaire).
 
 Voir ARCHITECTURE.md pour le flux de données et les conventions.
 
