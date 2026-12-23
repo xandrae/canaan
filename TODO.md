@@ -24,7 +24,7 @@ Référence d’état : plans/etat_actuel.md. Les listes anciennes de plans/refo
 - [x] Rappel au camp tiré au hasard parmi les membres défaussés encore debout, à la demande de l'utilisateur ; icône « au hasard » et texte sur la carte. Les sauvegardes d'avant gardent l'ancienne règle (marque `recall: "random"` dans la sauvegarde).
 - [ ] Narration à voix haute des récits de début et de fin de région : gratuite, pas de voix robotique (pistes : Gemini TTS, Chatterbox en local à partir de la voix de l'utilisateur). Choix de l'outil en attente.
 - [ ] Version Windows : essayer le paquet Electron (Electron absent de ce poste) et mettre à jour les scripts Playwright qui attendent l’ancien menu interne (desktop-smoke, testers-release…).
-- [ ] Sauvegardes : exporter une campagne sans pouvoir l’importer ; archives d’anciennes versions des règles jamais visibles ni effacées avec le profil.
+- [ ] Sauvegardes : export et import faits le 23 décembre depuis l’accueil ; reste : archives d’anciennes versions des règles jamais visibles ni effacées avec le profil.
 - [x] Campagne : choisir la confrontation sur la carte peinte (emplacements confirmés le 8 décembre, non commité).
 - [x] Animations du plateau (jauges, lieu accompli, opposition qui s’efface, récompenses qui volent, vivres) et caravanes en images (8 décembre, non commité).
 - [x] Barre du haut (Menu, Trajet, héros), écrans caravane/héros, survol seul à la souris, pioche dans le désordre, journal à droite (8 décembre au soir, non commité).
@@ -35,6 +35,63 @@ Référence d’état : plans/etat_actuel.md. Les listes anciennes de plans/refo
 - [ ] Faire valider le langage visuel par l’auteur du jeu (choix artistiques) ; l’hexagone de bronze nu est une recoloration de l’asset bleu, à remplacer par un dessin définitif si besoin.
 
 - [ ] Compléter les essais de la PR #1 après fusion validée : manette réelle, formats étroits et lanceur Windows natif. Premier essai local du 4 décembre : 315 tests, affectation/sortie/reprise vérifiées sur profil 3.
+
+## Amélioration continue
+
+Passages autonomes sur la branche `claude/ameliorations`, présentés dans une seule demande de fusion vers `ameliorations`. Premier audit : 23 décembre 2026 (28 états de partie réels à 360, 1366 et 3440 px, axe-core, mesure des zones cliquables, parties jouées par clics).
+
+### Critères de « version finale »
+
+- [x] Rien de ce qu’il faut lire ne se recouvre sur le plateau, en voyage et en campagne, à 360 × 740, 820 × 1180, 1366 × 768, 1920 × 1080 et 3440 × 1440, dans les 12 chapitres et les 7 régions (`node scripts/board-readability.mjs`, 285 plateaux mesurés, 0 défaut).
+- [ ] Sur téléphone, aucun texte utile au choix sous 11 px ; boutons d’au moins 24 × 24 px.
+- [ ] Une partie complète de voyage et une de campagne jouées par l’interface, de l’accueil à l’écran de fin, sans erreur, à la souris ; un chapitre entier au clavier et un à la manette simulée.
+- [ ] Avec une carte choisie, au moins 70 % de chaque lieu l’accepte ; aucun choix définitif pris par un seul clic accidentel.
+- [ ] axe-core : aucune alerte sérieuse, hors contrastes sur image vérifiés à l’œil.
+- [ ] Sauvegardes : export, import, reprise et refus propre d’un fichier abîmé ou d’une autre version ; anciennes archives visibles.
+- [ ] `node --test` entièrement réussi ; aucune tâche de priorité 1 ou 2 ouverte ci-dessous.
+
+### Priorité 1
+
+- [x] Toute la surface d’un lieu accepte la carte choisie (21 % seulement répondaient sur tablette, 40 à 60 % sur téléphone).
+- [x] Un seul clic prenait définitivement une carte offerte, contre l’aide affichée : le premier la soulève, le second la prend.
+- [x] Plateau de campagne sur téléphone : conditions des derniers chapitres recouvertes, défilement perdu à chaque carte choisie.
+- [x] Importer et exporter une sauvegarde depuis l’accueil.
+- [x] Campagne à 1366 × 768 et sur tablette : conditions, jauges, antagoniste, membres engagés ; les 12 chapitres mesurés (23 décembre, second passage).
+- [x] Voyage sur téléphone : préparatifs, dangers et conditions à 11 px au moins, sans recouvrement.
+- [x] Jouer par l’interface un voyage et une campagne entiers, de l’accueil à l’écran de fin (`node scripts/play-through-ui.mjs`).
+
+### Priorité 2
+
+- [ ] Clavier et manette : chapitre complet, retour du focus après chaque fenêtre (seul l’éventail de cartes a été rejoué au clavier).
+- [ ] Rendre visibles les archives d’anciennes règles et les effacer avec le profil, après confirmation.
+- [ ] Petits boutons sur téléphone : « i » des lieux (16 px), journal (19 px), piles (20 px).
+- [ ] Titre principal (`h1`) absent du plateau pour les lecteurs d’écran.
+- [ ] Halte, choix de route et fin de campagne : fond beige collé à gauche sur écran très large sans le lanceur.
+- [ ] Téléphone tenu en largeur (740 × 360) : vérifier plateau et choix.
+
+- [ ] Écran de fin du voyage sur téléphone : le titre et la dernière ligne du récit touchent le bord déchiré du parchemin.
+- [ ] Appliquer la même mesure de lisibilité aux écrans hors plateau (halte, choix de route, fenêtres de choix, bilan).
+
+### Priorité 3
+
+- [ ] Mesurer le chargement (images, polices, musiques) et la fluidité ; rien n’a été mesuré.
+- [ ] Scripts Playwright historiques qui attendent l’ancien menu interne.
+
+### Décisions prises
+
+- 23 décembre : sur téléphone, principal et antagoniste l’un sous l’autre. Il faut donc faire défiler un peu plus pour voir les lieux, mais tout se lit et le défilement est conservé.
+- 23 décembre : sur téléphone, les flèches ‹ › de l’éventail disparaissent, chaque carte se touche directement.
+- 23 décembre : un fichier importé est rejoué par le moteur puis réécrit ; une version de règles différente est refusée sans conversion.
+
+- 23 décembre, second passage : à 1366 × 768, l’illustration d’un lieu est retirée quand il n’en resterait qu’une bande de moins de 24 px ; le sceau « ✓ » du lieu accompli est alors posé sur le parchemin.
+- 23 décembre, second passage : sur tablette, le portrait de l’antagoniste est réduit pour laisser son nom et ses conditions tenir.
+
+### Questions pour l’utilisateur
+
+- Harmonisation voyage/campagne : lequel des deux aspects sert de modèle ?
+- Narration à voix haute : quel outil ?
+- Nouveaux types d’attaque (distance, surprise) : à retenir ou non ?
+- Les règles de campagne affichées en jeu parlent encore de « cette tranche » et de « version de développement » : l’auteur veut-il les réécrire ?
 
 ## Présentation — audit du 31 octobre
 

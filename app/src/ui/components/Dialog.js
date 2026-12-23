@@ -52,7 +52,8 @@ export class Dialog {
     this.key = key;
     this.required = required;
     if (!this.element.open) this.element.showModal();
-    this.element.querySelector("button,input")?.focus();
+    // A screen may name its own starting point (the lifted card rather than the ‹ arrow).
+    (this.element.querySelector("[data-first-focus]") ?? this.element.querySelector("button,input"))?.focus();
   }
   close() {
     if (this.closing) return;

@@ -37,3 +37,27 @@ test("a profile is deleted from the list of profiles, and only after its own con
   assert.match(confirm, /Supprimer définitivement/);
   assert.match(confirm, /back\("Annuler"\),\n  \], \(\) => profilesMenu\(profile - 1\), 1\);/, "Annuler is selected first");
 });
+
+test("the rows drawn over a place let the chosen card through, except their own buttons", () => {
+  const css = read("../../src/ui/styles/place-target.css");
+  assert.match(css, /\.objective-effects,[\s\S]*\.attached-members \{ pointer-events: none; \}/);
+  assert.match(css, /\.objective-effects button,[\s\S]*pointer-events: auto/);
+  assert.match(read("../../src/ui/styles/index.css"), /@import "\.\/place-target\.css";/);
+});
+
+test("a card choice opens on the lifted card, not on the arrow beside the fan", () => {
+  assert.match(read("../../src/ui/v2/CardChoices.js"), /entries\[0\]\.button\.dataset\.firstFocus = "";/);
+  assert.match(read("../../src/ui/components/Dialog.js"), /querySelector\("\[data-first-focus\]"\) \?\?/);
+});
+
+test("a single click never takes a card: the pointer lifts it first, whatever the focus did", () => {
+  const source = read("../../src/ui/v2/CardChoices.js");
+  assert.match(source, /e\.detail \? clicked === entry : picked === entry/);
+});
+
+test("the board keeps its scroll when it is drawn again, and starts at the top of a new region", () => {
+  assert.match(read("../../src/ui/v2/RegionBoard.js"), /board\.dataset\.region = s\.region\.id;/);
+  const app = read("../../src/ui/v2/V2App.js");
+  assert.match(app, /oldBoard\?\.dataset\.region === s\.region\.id \? oldBoard\.scrollTop : 0/);
+  assert.match(app, /querySelector\("\.board"\)\.scrollTop = boardScroll/);
+});

@@ -30,6 +30,7 @@ export function RegionBoard(
   const board = html(
     '<section class="board" aria-label="Plateau et objectifs"><div class="main-slot"></div><div class="secondary-grid"></div></section>',
   );
+  board.dataset.region = s.region.id;
   if (s.campaign) board.classList.add("campaign-board");
   board.ondragover = (e) => {
     const card = s.zones.hand.find((c) => c.id === onDragPreview());
@@ -134,7 +135,7 @@ export function RegionBoard(
             esc(ready ? "Prêt à résoudre" : (o.threatLabel ?? "")) +
             (o.alarm && !o.alarmFired ? `<small class="objective-alarm">Fin T${o.bornTurn + o.alarm.after} : ${esc(o.alarm.shortLabel ?? o.alarm.label)}</small>` : "") +
             "</p>") +
-        '<div class="attached-members" aria-label="Membres affectés"></div><button class="objective-target" data-objective="' +
+        '<div class="attached-members" role="group" aria-label="Membres affectés"></div><button class="objective-target" data-objective="' +
         esc(o.id) +
         '" aria-label="Affecter à ' +
         esc(objectiveName(s.region, o)) +
@@ -171,7 +172,7 @@ export function RegionBoard(
       const rewards = content.querySelector(".objective-reward");
       const threats = content.querySelector(".v2-threat");
       rewards.append(threats.querySelector(".objective-safe-signals"));
-      const effects = html('<div class="objective-effects" aria-label="Bonus à gauche, dangers à droite"></div>');
+      const effects = html('<div class="objective-effects" role="group" aria-label="Bonus à gauche, dangers à droite"></div>');
       content.insertBefore(effects, rewards);
       effects.append(rewards, threats);
       if (o.kind === "antagonist" && o.status === "completed") {

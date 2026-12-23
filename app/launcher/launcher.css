@@ -605,6 +605,11 @@ body.in-game .stage, body.in-game .launcher { visibility: hidden; }
   .panel-scroll { padding: 20px 18px 22px; border-width: 22px; }
   .shortcuts div { grid-template-columns: 1fr; gap: 0; }
 }
+/* Shorter windows: the sub-menus, up to four explained lines, stay whole above the footer. */
+@media (max-height: 800px) {
+  .main-menu.is-sub .menu-item { padding-block: 4px; }
+  body:has(.main-menu.is-sub) .brand-ornament { display: none; }
+}
 @media (max-height: 560px) {
   .brand-eyebrow, .brand-ornament { display: none; }
   .brand-letters { font-size: clamp(48px, 12vh, 90px); }

@@ -74,3 +74,8 @@
 .text-choice .choice-chips .domain-value .icon { width: 16px; height: 16px; }
 .text-choice .choice-chips .is-cost { background: #f6d6c8; color: #8a2f16; }
 .text-choice .choice-chips .is-care { background: #dcefd6; color: #2f6a2f; }
+@media (max-width: 620px) {
+  /* A written choice with several gains and costs: the chips above its sentence. */
+  .text-choice .v2-options .choice-inline:has(.choice-chips > :nth-child(3)) { flex-wrap: wrap; gap: 8px; }
+  .text-choice .v2-options .choice-inline:has(.choice-chips > :nth-child(3)) > span:last-child { flex: 1 1 100%; }
+}
