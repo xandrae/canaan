@@ -78,7 +78,7 @@ export function tokenMarkup(state, card) {
   // A power that strengthens one domain wears that domain's colour on its carved band.
   const powerDomain = power ? card.effects?.[0]?.domain : undefined;
   const laurel = hero ? `<span class="hero-laurel" title="Héros">${icon("laurel")}</span>` : "";
-  const face = `<span class="token-face${power ? " is-power-token" : ""}${carved ? " has-special-effect" : ""}${hero ? " is-hero-token" : ""}${powerDomain ? " domain-" + powerDomain : ""}"><span class="card-art ${power ? "power-art" : "portrait"}${illustrated ? " is-illustrated" : ""}" style="${cardArtStyle(card)}">${power && !illustrated ? `<span class="power-seal">${icon(symbol)}</span>` : ""}</span>${card.equipment ? `<span class="token-equipment-art" style="${illustrationStyle('item-equipment-' + card.equipment.domain)}" role="img" aria-label="${esc(equipmentLabel(card.equipment))}"></span>` : ''}`;
+  const face = `<span class="token-face${power ? " is-power-token" : ""}${carved ? " has-special-effect" : ""}${hero ? " is-hero-token" : ""}${powerDomain ? " domain-" + powerDomain : ""}"><span class="card-art ${power ? "power-art" : "portrait"}${illustrated ? " is-illustrated" : ""}" style="${cardArtStyle(card)}">${power && !illustrated ? `<span class="power-seal">${icon(symbol)}</span>` : ""}</span>${equipmentSlots(state, card)}`;
   const domains = power
     ? powerReading(card)
     : `<span class="card-domains">${["guerre", "science", "travail"].map((domain) => `<span class="domain-value ${domain}" title="${labels[domain]}" aria-label="${labels[domain]} ${domainValue(state, card, domain)}">${icon(domain)}<b>${domainValue(state, card, domain)}</b></span>`).join("")}</span>`;
@@ -97,4 +97,18 @@ export function tokenMarkup(state, card) {
       ? `<span class="card-footer">${card.exhaustOnUse ? "Épuisé pour la région" : "Défaussé après usage"}</span>`
       : "")
   );
+}
+
+/**
+ * Objects carried, one round slot each, with what they add. In the campaign a member has two
+ * places: once one is used, the free one shows as an empty ring.
+ */
+function equipmentSlots(state, card) {
+  const items = (card.equipments?.length ? card.equipments : card.equipment ? [card.equipment] : []).filter(Boolean);
+  if (!items.length) return "";
+  const places = state?.campaign ? 2 : items.length;
+  const slots = Array.from({ length: Math.max(places, items.length) }, (_, i) => items[i]);
+  return '<span class="token-equipment-slots">' + slots.map((item) => item
+    ? `<span class="token-equipment-art equipment-${esc(item.domain)}" style="${illustrationStyle('item-equipment-' + item.domain)}" role="img" aria-label="${esc(equipmentLabel(item))}" title="${esc(equipmentLabel(item))}"><b>+${esc(item.amount)}</b></span>`
+    : '<span class="token-equipment-art is-free" title="Emplacement d’objet libre" aria-label="Emplacement d’objet libre" role="img"></span>').join("") + "</span>";
 }
