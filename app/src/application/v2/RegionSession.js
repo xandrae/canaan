@@ -26,6 +26,7 @@ export class RegionSession {
       rulesetId: this.#state.rulesetId,
       options: this.#options,
       commands: this.#commands,
+      ...(this.#state.recallRandom ? { recall: "random" } : {}),
     });
   }
   restore(save) {
@@ -49,6 +50,8 @@ export class RegionSession {
     )
       throw new Error("La sauvegarde est illisible.");
     const candidate = new RegionSession(save.options, this.engine);
+    // A save from before the random Rappel au camp replays with the rule it was played with.
+    if (save.recall !== "random") delete candidate.#state.recallRandom;
     for (const command of save.commands) {
       const result = candidate.send(command);
       if (result.error)

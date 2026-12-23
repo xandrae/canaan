@@ -65,3 +65,15 @@ test("campaign storage leaves quick journey untouched and archives incompatible 
   assert.equal(blocked.write(save), false);
   assert.deepEqual(store.read(), previous);
 });
+test("Rappel au camp is drawn at random in new runs, while older saves replay with the longest discarded", async () => {
+  const { RegionSession } = await import("../../src/application/v2/RegionSession.js");
+  const fresh = new RegionSession({ seed: 7 });
+  assert.equal(fresh.getState().recallRandom, true);
+  assert.equal(fresh.exportSave().recall, "random");
+  const older = { ...fresh.exportSave() }; delete older.recall;
+  const replayed = new RegionSession({ seed: 1 }); replayed.restore(older);
+  assert.equal(replayed.getState().recallRandom, undefined);
+  assert.equal(replayed.exportSave().recall, undefined);
+  const again = new RegionSession({ seed: 1 }); again.restore(fresh.exportSave());
+  assert.equal(again.getState().recallRandom, true);
+});

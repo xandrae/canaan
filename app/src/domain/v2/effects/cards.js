@@ -35,9 +35,12 @@ export const cardEffects = {
   },
   recall(ctx, e) {
     integer(e.count, "Rappel");
-    const cards = ctx.state.zones.discard
-      .filter((c) => c.type === "minion" && c.hp > 0)
-      .slice(0, e.count);
+    const pool = ctx.state.zones.discard.filter((c) => c.type === "minion" && c.hp > 0);
+    const cards = [];
+    while (cards.length < e.count && pool.length) {
+      const at = ctx.state.recallRandom ? Math.floor(random(ctx.state) * pool.length) : 0;
+      cards.push(...pool.splice(at, 1));
+    }
     requireRule(cards.length > 0, "Aucun membre à rappeler.");
     for (const card of cards) {
       recoverCard(ctx, card);

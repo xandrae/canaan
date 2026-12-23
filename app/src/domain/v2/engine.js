@@ -215,6 +215,9 @@ export function createEngine({
       rulesetId,
       contentId: catalog.region.id,
       rng: seed >>> 0,
+      // Rappel au camp draws among the discarded members. Saves made before this rule replay
+      // with the old one (the longest discarded), see the sessions' restore.
+      recallRandom: true,
       phase: "playing",
       turn: 1,
       config: settings,

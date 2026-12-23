@@ -43,6 +43,7 @@ export class CampaignSession {
     return structuredClone({
       format: "canaan-campaign", version: 1, rulesetId: this.#state.rulesetId,
       options: this.#options, commands: this.#commands,
+      ...(this.#state.recallRandom ? { recall: "random" } : {}),
     });
   }
 
@@ -55,6 +56,8 @@ export class CampaignSession {
     const candidate = new CampaignSession(save.options, this.#engine);
     if (candidate.#state.rulesetId !== save.rulesetId)
       throw new Error("Les options ne correspondent pas aux règles de campagne.");
+    // A save from before the random Rappel au camp replays with the rule it was played with.
+    if (save.recall !== "random") delete candidate.#state.recallRandom;
     for (const command of save.commands) {
       if (candidate.send(command).error)
         throw new Error("La sauvegarde de campagne contient une action invalide.");

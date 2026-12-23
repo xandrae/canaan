@@ -233,3 +233,19 @@ test("the omen screen reads every position of an omen reading, then hands the or
   assert.deepEqual(s.zones.deck.slice(0, 3).map((c) => c.id), [ids[1], ids[2], ids[0]]);
   assert.equal(omenOffer(s, { options: [{ id: "x", effects: [{ type: "heal-offer" }] }] }), null);
 });
+test("Rappel au camp takes a discarded living member at random, the old way only when the run predates it", () => {
+  const picks = new Set();
+  for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const e = createRegionEngine({ journey: true }); let s = e.createRun({ seed, config: { handSize: 17 } });
+    for (const id of ["m1", "m2", "m3", "m4"]) moveCard(s, id, { zone: "discard" });
+    const p = { id: "recall-test", type: "power", name: "Rappel", commandCost: 1, status: "ready", effects: [{ type: "recall", count: 1 }] };
+    s.zones.hand.push(p); s.cardCount++;
+    const old = structuredClone(s); delete old.recallRandom;
+    const r = e.dispatch(s, { type: "PLAY_POWER", cardId: p.id });
+    assert.equal(r.error, null);
+    picks.add(r.events.find((ev) => ev.type === "recall").cardId);
+    const o = e.dispatch(old, { type: "PLAY_POWER", cardId: p.id });
+    assert.equal(o.events.find((ev) => ev.type === "recall").cardId, old.zones.discard.find((c) => c.type === "minion" && c.hp > 0).id);
+  }
+  assert.ok(picks.size > 1, "the same member every time");
+});

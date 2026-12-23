@@ -10,10 +10,11 @@ import { HEROES } from "../../content/v2/heroes.js";
 // turn and what it costs besides. The same chips, on the same left edge, as a member's domains.
 const GROUP = ["target-group", "", "is-sign", "Sur les membres d’un lieu"];
 const PLACE = ["place", "", "is-sign", "Sur un lieu"];
+const RANDOM = ["target-random", "", "is-sign", "Au hasard parmi les membres défaussés encore debout"];
 const TURN = ["sun", "", "is-sign", "Ce tour seulement ; sans soleil, l’effet dure la région"];
 const POWER_READING = {
   draw: (e) => [["cards", "+" + e.count, "", `Piocher ${e.count} cartes`]],
-  recall: (e) => [["recruit", String(e.count ?? 1), "", "Rappeler un membre de la défausse"]],
+  recall: (e) => [["recruit", String(e.count ?? 1), "", "Rappeler en main un membre défaussé, tiré au hasard"], RANDOM],
   "heal-objective": (e) => [["hp", "+" + e.amount, "is-care", `Soigner ${e.amount} PV à chaque membre blessé`], GROUP],
   "shield-objective": (e) => [["shield", String(e.amount), "is-care", `Protéger chaque membre contre ${e.amount} blessure`], GROUP],
   diversion: () => [["danger-off", "", "", "Écarter les menaces locales"], PLACE, TURN],

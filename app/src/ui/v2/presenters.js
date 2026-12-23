@@ -168,7 +168,7 @@ export function powerText(c) {
   return e.type === "draw"
     ? `Piocher ${e.count} cartes`
     : e.type === "recall"
-      ? "Rappeler un membre de la défausse"
+      ? "Rappeler en main un membre défaussé, tiré au hasard"
       : `+${e.amount} ${labels[e.domain]} aux membres d’un objectif · cette région`;
 }
 export function eventText(e, before) {
