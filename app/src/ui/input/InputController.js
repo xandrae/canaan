@@ -144,6 +144,7 @@ export class InputController {
       case "confirm": return this.confirm();
       case "cancel": return this.cancel();
       case "details": return this.details();
+      case "endTurn": return this.endTurn();
       case "prevZone": return this.zone(-1);
       case "nextZone": return this.zone(1);
       case "menu": return this.menu();
@@ -330,6 +331,13 @@ export class InputController {
       this.focus(goal ?? remembered ?? safe[0] ?? inside[0]);
       return;
     }
+  }
+
+  /** The big "Fin du tour" button, when it is on screen and nothing else is asked. */
+  endTurn() {
+    if (document.querySelector("dialog[open]")) return;
+    const button = [...this.root.querySelectorAll(".end-turn")].find(visible);
+    if (button && !button.disabled) button.click();
   }
 
   menu() {

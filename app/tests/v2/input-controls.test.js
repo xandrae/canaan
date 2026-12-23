@@ -18,7 +18,8 @@ test("les deux configurations clavier et la manette sont prêtes par défaut", (
   assert.equal(actionForKey(b, "ArrowUp"), "up");
   assert.equal(actionForKey(b, "KeyW"), "up");
   assert.equal(actionForKey(b, "Enter"), "confirm");
-  assert.equal(actionForKey(b, "Space"), "confirm");
+  assert.equal(actionForKey(b, "Space"), "endTurn", "Espace finit le tour, comme le grand bouton");
+  assert.equal(actionForButton(b, 2), "endTurn");
   assert.equal(actionForKey(b, "Backspace"), "cancel");
   assert.equal(actionForKey(b, "Escape"), "cancel");
   assert.equal(actionForButton(b, 0), "confirm");
@@ -27,16 +28,26 @@ test("les deux configurations clavier et la manette sont prêtes par défaut", (
   assert.equal(actionForKey(b, "Digit1"), null, "les chiffres restent aux objectifs");
 });
 
+test("un profil enregistré avant « Fin du tour » donne Espace à la nouvelle action", () => {
+  const old = defaultBindings();
+  delete old.endTurn;
+  old.confirm.key2 = "Space";
+  const b = normalizeBindings(old);
+  assert.equal(b.confirm.key2, null);
+  assert.equal(b.endTurn.key1, "Space");
+  assert.equal(actionForKey(b, "Space"), "endTurn");
+});
+
 test("une touche reprise ailleurs quitte son ancienne action, avec un avis", () => {
   const b = defaultBindings();
   const { bindings, movedFrom } = assignBinding(b, "details", "key2", "Space");
   assert.equal(bindings.details.key2, "Space");
-  assert.equal(bindings.confirm.key2, null);
-  assert.equal(movedFrom, "Valider");
-  assert.equal(b.confirm.key2, "Space", "l’état d’entrée n’est pas modifié");
-  const pad = assignBinding(b, "confirm", "pad", 2);
-  assert.equal(pad.bindings.confirm.pad, 2);
-  assert.equal(pad.movedFrom, null);
+  assert.equal(bindings.endTurn.key1, null);
+  assert.equal(movedFrom, "Fin du tour");
+  assert.equal(b.endTurn.key1, "Space", "l’état d’entrée n’est pas modifié");
+  const pad = assignBinding(b, "confirm", "pad", 3);
+  assert.equal(pad.bindings.confirm.pad, 3);
+  assert.equal(pad.movedFrom, "Détails");
   const same = assignBinding(b, "up", "key2", "KeyW");
   assert.equal(same.movedFrom, null);
   const swap = assignBinding(b, "up", "key2", "ArrowUp");
@@ -98,7 +109,7 @@ test("les noms suivent la disposition du clavier et la famille de manette", () =
 test("les aides affichées reprennent les touches modifiées", () => {
   const { bindings } = assignBinding(defaultBindings(), "cancel", "key1", "KeyX");
   const keyboard = { mode: "keyboard" }, pad = { mode: "gamepad", family: "playstation" };
-  assert.equal(controlText("{confirm} pour jouer", bindings, keyboard), "Entrée / Espace pour jouer");
+  assert.equal(controlText("{confirm} pour jouer", bindings, keyboard), "Entrée pour jouer");
   assert.equal(controlText("{cancel} · {inconnu}", bindings, keyboard), "X / Échap · {inconnu}");
   assert.match(targetingHint(bindings, keyboard, 4), /^Touches 1–4 ou .* pour annuler$/);
   assert.match(targetingHint(bindings, keyboard, 4), /X \/ Échap pour annuler/);

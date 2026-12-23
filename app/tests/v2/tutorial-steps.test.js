@@ -42,7 +42,8 @@ test("les textes nomment les commandes du joueur, souris, clavier ou manette", (
   const mouse = stepText("hand", bindings, { mode: "mouse" });
   assert.match(mouse, /Cliquez sur un membre/);
   assert.doesNotMatch(mouse, /Entrée/);
-  assert.match(stepText("hand", bindings, { mode: "keyboard" }), /appuyez sur K \/ Espace/);
+  assert.match(stepText("hand", bindings, { mode: "keyboard" }), /appuyez sur K \(la souris/);
+  assert.match(stepText("end", bindings, { mode: "keyboard" }), /appuyez sur Espace/, "Espace finit le tour");
   const pad = stepText("target", bindings, { mode: "gamepad", family: "playstation" });
   assert.match(pad, /validez avec ✕ ; ○ annule/);
   assert.doesNotMatch(pad, /touches 1 à 9/);

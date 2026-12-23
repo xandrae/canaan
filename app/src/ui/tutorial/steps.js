@@ -56,7 +56,7 @@ export function stepText(id, bindings, context) {
     case "end":
       return mouse
         ? "Quand vos affectations sont faites, cliquez sur Fin du tour. La main restante est défaussée, puis vous repiochez cinq cartes."
-        : said("Quand vos affectations sont faites, allez sur Fin du tour ({zones} pour changer de zone) et appuyez sur {confirm}. La main restante est défaussée, puis vous repiochez cinq cartes.", bindings, context);
+        : said("Quand vos affectations sont faites, appuyez sur {endTurn} (ou allez sur Fin du tour avec {zones} et appuyez sur {confirm}). La main restante est défaussée, puis vous repiochez cinq cartes.", bindings, context);
     case "done":
       return mouse
         ? "Vous savez l’essentiel. Le Menu, en haut à droite, affiche les règles complètes ; ses Options rejouent ce guide."

@@ -13,6 +13,7 @@ export const ACTIONS = Object.freeze([
   { id: "confirm", label: "Valider", group: "Agir" },
   { id: "cancel", label: "Annuler / retour", group: "Agir" },
   { id: "details", label: "Détails", group: "Agir" },
+  { id: "endTurn", label: "Fin du tour", group: "Agir" },
   { id: "prevZone", label: "Zone précédente", group: "Zones" },
   { id: "nextZone", label: "Zone suivante", group: "Zones" },
   { id: "menu", label: "Menu", group: "Zones" },
@@ -28,9 +29,11 @@ export const DEFAULT_BINDINGS = Object.freeze({
   down: { key1: "ArrowDown", key2: "KeyS", pad: PAD.down },
   left: { key1: "ArrowLeft", key2: "KeyA", pad: PAD.left },
   right: { key1: "ArrowRight", key2: "KeyD", pad: PAD.right },
-  confirm: { key1: "Enter", key2: "Space", pad: PAD.cross },
+  // Space ends the turn, like the big button; Enter validates.
+  confirm: { key1: "Enter", key2: null, pad: PAD.cross },
   cancel: { key1: "Backspace", key2: "Escape", pad: PAD.circle },
   details: { key1: "KeyI", key2: "KeyF", pad: PAD.triangle },
+  endTurn: { key1: "Space", key2: null, pad: PAD.square },
   prevZone: { key1: "PageUp", key2: "KeyQ", pad: PAD.l1 },
   nextZone: { key1: "PageDown", key2: "KeyE", pad: PAD.r1 },
   menu: { key1: "KeyP", key2: null, pad: PAD.options },
@@ -50,6 +53,8 @@ const validButton = (button) => Number.isInteger(button) && button >= 0 && butto
 export function normalizeBindings(raw) {
   const result = defaultBindings();
   if (!raw || typeof raw !== "object") return result;
+  // Profiles saved before "Fin du tour" had Space on Valider: it now goes to the new action.
+  if (!raw.endTurn && raw.confirm?.key2 === "Space") raw = { ...raw, confirm: { ...raw.confirm, key2: null } };
   for (const id of ACTION_IDS) {
     const entry = raw[id];
     if (!entry || typeof entry !== "object") continue;
