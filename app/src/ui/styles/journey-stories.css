@@ -42,7 +42,9 @@
   .prologue-screen .story-unfurl::before {inset:-20px;border-width:20px;}
 }
 
-.journey-story.campaign-chapter-ending { padding-inline: clamp(32px, 5vw, 48px); }
+/* The scroll is stretched to the text's width, rollers included: the margins grow with it so the
+   text always stays on the paper, and a wide screen gets a scroll of reading width, not a banner. */
+.journey-story.campaign-chapter-ending { padding-inline: calc(7% + 22px); max-width: 980px; margin-inline: auto; }
 
 /* Reveal the illustrated sheet without scaling its type or moving its buttons. */
 @media (prefers-reduced-motion: no-preference) {
