@@ -37,3 +37,10 @@ test("a profile is deleted from the list of profiles, and only after its own con
   assert.match(confirm, /Supprimer définitivement/);
   assert.match(confirm, /back\("Annuler"\),\n  \], \(\) => profilesMenu\(profile - 1\), 1\);/, "Annuler is selected first");
 });
+
+test("the rows drawn over a place let the chosen card through, except their own buttons", () => {
+  const css = read("../../src/ui/styles/place-target.css");
+  assert.match(css, /\.objective-effects,[\s\S]*\.attached-members \{ pointer-events: none; \}/);
+  assert.match(css, /\.objective-effects button,[\s\S]*pointer-events: auto/);
+  assert.match(read("../../src/ui/styles/index.css"), /@import "\.\/place-target\.css";/);
+});

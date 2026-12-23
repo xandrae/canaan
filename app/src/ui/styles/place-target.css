@@ -1,0 +1,9 @@
+/* With a card chosen, the whole place takes it. The rows drawn over the target (gains and
+   dangers, assigned members) let the click through; only their own buttons keep it. */
+.v2-shell .objective-effects,
+.v2-shell .objective-effects :not(button, button *),
+.v2-shell .attached-members { pointer-events: none; }
+.v2-shell .objective-effects button,
+.v2-shell .attached-members button { pointer-events: auto; }
+/* The opponent's content is on two columns: the target covers both, portrait included. */
+.v2-shell .antagonist-objective .objective-content > .objective-target { grid-column: 1 / -1; }
