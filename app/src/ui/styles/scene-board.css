@@ -45,12 +45,29 @@
 
 /* Wide screens: narrower windows, spaced and staggered, so the scene shows between them. */
 @media (min-width: 1001px) and (min-height: 700px) {
-  .v2-shell.has-scene .board:not(.campaign-board) .secondary-grid {
+  .v2-shell.has-scene .board .secondary-grid {
     grid-template-columns: repeat(4, minmax(0, 272px));
     justify-content: space-evenly;
     gap: clamp(18px, 2.6vw, 48px);
   }
-  .v2-shell.has-scene .board:not(.campaign-board) .secondary-grid > .objective:nth-child(odd) { translate: 0 -12px; }
-  .v2-shell.has-scene .board:not(.campaign-board) .secondary-grid > .objective:nth-child(even) { translate: 0 14px; }
+  .v2-shell.has-scene .board .secondary-grid > .objective:nth-child(odd) { translate: 0 -12px; }
+  .v2-shell.has-scene .board .secondary-grid > .objective:nth-child(even) { translate: 0 14px; }
   .v2-shell.has-scene .main-slot { justify-content: center; }
+  /* Campaign: the same light road as the journey, the opponent standing beside it. */
+  .v2-shell.has-scene .campaign-board .main-slot {
+    grid-template-columns: minmax(0, 760px) minmax(0, 440px);
+    gap: clamp(18px, 2.6vw, 40px);
+  }
 }
+
+/* The opponent is no longer a dark slab: a shadow gathers behind the portrait and the scene shows around it. */
+.v2-shell.has-scene .campaign-board .antagonist-objective::before {
+  inset: -6px -10px;
+  border: 0;
+  border-radius: 24px;
+  background: radial-gradient(farthest-side at 50% 50%, #120a06d9 0%, #120a06b3 55%, #120a0600 100%);
+  box-shadow: none;
+  filter: none;
+}
+/* Light text on a bright painting stays readable. */
+.v2-shell.has-scene .campaign-board .antagonist-objective .objective-content { text-shadow: 0 1px 3px #000c, 0 0 10px #000a; }
