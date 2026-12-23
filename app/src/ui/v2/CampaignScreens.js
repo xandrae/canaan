@@ -9,6 +9,7 @@ import { getCaravan } from "../../content/v2/caravans.js";
 import { DIFFICULTIES } from "../../content/v2/difficulties.js";
 import { titleStage } from "./TitleStage.js";
 import { CampaignMap } from "./CampaignMap.js";
+import { cardArtStyle } from "../../infrastructure/illustrations.js";
 
 export function CampaignMenu({ saved, summaryState, problem, onNew, onResume, onBack }) {
   const el = html(`<main class="menu campaign-menu title-screen">
@@ -118,6 +119,31 @@ export function CampaignStop(state, { busy, onActivity, onLeave, onMenu, onRetry
     const work = html('<div class="halt-work"></div>');
     work.append(el.querySelector(".halt-activity-panel"), el.querySelector(".dialog-actions"));
     el.querySelector(".halt-next").after(overview, work);
+    work.after(haltCaravan(state, onInspect));
+    el.querySelector(".campaign-register")?.remove();
+  }
+  return el;
+}
+
+/** The caravan at the halt, in plain sight: PV and experience, and what the chosen activity gave. */
+function haltCaravan(state, onInspect) {
+  const trained = state.campaign.halt.activity === "train" ? new Set(state.campaign.halt.eligible) : new Set();
+  const members = allMembers(state).filter((c) => c.type === "minion");
+  const el = html(`<section class="halt-caravan" aria-label="La caravane"><h2>La caravane · ${members.length} membres</h2><div class="halt-members"></div></section>`);
+  for (const c of members) {
+    const next = c.rarity === "bronze" ? 10 : c.rarity === "argent" ? 40 : null;
+    const gained = trained.has(c.id) && c.hp > 0 && next !== null;
+    const width = (xp) => (next ? Math.min(100, Math.round((xp / next) * 100)) : 100);
+    const tile = html(`<button type="button" class="halt-member${c.hp === 0 ? " is-exhausted" : ""}${gained ? " is-trained" : ""}" style="--xp-from:${width(Math.max(0, c.xp - 1))}%;--xp:${width(c.xp)}%">
+      <span class="halt-portrait" style="${cardArtStyle(c)}"></span>
+      <b>${esc(cardLabel(c))}</b>
+      <span class="halt-hp">${c.hp}/${c.maxHp} PV</span>
+      <span class="halt-xp" title="${next ? `${c.xp}/${next} XP avant la promotion` : "Rang or atteint"}"><span></span></span>
+      <small>${next ? `${c.xp}/${next} XP` : "Or"}</small>
+      ${gained ? '<em class="halt-gain">+1 XP</em>' : ""}
+    </button>`);
+    tile.onclick = () => onInspect(c);
+    el.querySelector(".halt-members").append(tile);
   }
   return el;
 }

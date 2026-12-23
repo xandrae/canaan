@@ -235,3 +235,52 @@
 @media (prefers-reduced-motion: reduce) {
   .campaign-halt .campaign-activities button:hover:not(:disabled) { transform: none; }
 }
+
+/* The caravan at the halt, in plain sight (CampaignScreens.js haltCaravan). */
+.halt-caravan { grid-column: 1 / -1; margin-top: 22px; }
+.halt-caravan h2 { margin: 0 0 10px; font: 22px/1.2 var(--serif); color: #f3e6c8; text-shadow: 0 1px 3px #000a; }
+.halt-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.halt-caravan .halt-member {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  grid-template-rows: auto auto auto auto;
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid #9c794b;
+  border-radius: 10px;
+  background: linear-gradient(#f6ead0, #ead7b0);
+  box-shadow: 0 2px 8px #0005;
+  color: #3a2410;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.halt-caravan .halt-member:hover, .halt-caravan .halt-member:focus-visible { filter: brightness(1.06); outline: 2px solid #f4d58d; }
+.halt-member.is-exhausted { opacity: .6; }
+.halt-portrait { grid-row: 1 / 5; width: 44px; height: 44px; border-radius: 50%; background-size: cover; background-position: center 20%; box-shadow: 0 0 0 2px #9c794b; }
+.halt-member > b, .halt-member > .halt-hp, .halt-member > .halt-xp, .halt-member > small { grid-column: 2; }
+.halt-member b { font-size: 14px; line-height: 1.15; }
+.halt-member.is-trained > b { padding-right: 40px; }
+.halt-hp, .halt-member small { font-size: 12px; color: #5a3d22; }
+.halt-xp { height: 6px; border-radius: 3px; background: #9c794b44; overflow: hidden; }
+.halt-xp span { display: block; height: 100%; width: var(--xp); background: linear-gradient(90deg, #c8962f, #f0c95a); }
+.halt-caravan .halt-member.is-trained { box-shadow: 0 0 0 2px #e0b54a, 0 2px 8px #0005; }
+.halt-member.is-trained .halt-xp span { animation: halt-xp-fill 1s .3s ease-out backwards; }
+@keyframes halt-xp-fill { from { width: var(--xp-from); } }
+.halt-gain {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #c8962f;
+  color: #fff8e8;
+  font: 700 12px/1.4 var(--display, sans-serif);
+  font-style: normal;
+  animation: halt-gain-pop .6s .2s ease-out backwards;
+}
+@keyframes halt-gain-pop { from { opacity: 0; transform: translateY(8px) scale(.6); } }
+@media (prefers-reduced-motion: reduce) { .halt-member.is-trained .halt-xp span, .halt-gain { animation: none; } }
