@@ -35,6 +35,8 @@ import { Tutorial } from "../tutorial/Tutorial.js";
 import { RegionBoard } from "./RegionBoard.js";
 import { RegionHand } from "./RegionHand.js";
 import { CardChoices, hasCardChoices } from "./CardChoices.js";
+import { HealChoices, healOffer } from "./HealChoices.js";
+import { OmenChoices, omenOffer } from "./OmenChoices.js";
 import {
   canTargetObjective,
   canPlayGlobalPower,
@@ -496,6 +498,16 @@ export class V2App {
       return;
     }
     if (s.phase !== "awaiting-choice" || !s.decision) return;
+    const care = healOffer(s, s.decision);
+    if (care) {
+      this.openDecision(s, HealChoices(s, care, (ids) => this.chooseInRow([...ids, "skip"], healOffer)));
+      return;
+    }
+    const omens = omenOffer(s, s.decision);
+    if (omens) {
+      this.openDecision(s, OmenChoices(s, omens, (ids) => this.chooseInRow(ids, omenOffer)));
+      return;
+    }
     if (hasCardChoices(s, s.decision)) {
       this.openDecision(
         s,
@@ -536,6 +548,33 @@ export class V2App {
           })),
     );
     this.openDecision(s, el);
+  }
+  /**
+   * Several answers chosen on one screen (shared care, the order of the omens): the rules still
+   * take them one decision at a time, then the board plays them in one go, without redrawing between.
+   */
+  chooseInRow(ids, sameKind) {
+    if (this.busy) return;
+    this.audio.unlock();
+    const events = [];
+    let result = null;
+    for (const id of ids) {
+      const s = this.session.getState();
+      if (s.phase !== "awaiting-choice" || !sameKind(s, s.decision) || !s.decision.options.some((o) => o.id === id)) break;
+      const step = this.session.send({ type: "CHOOSE_DECISION", decisionId: s.decision.id, optionId: id });
+      if (step.error) {
+        this.notice(step.error);
+        break;
+      }
+      result = step;
+      events.push(...step.events);
+    }
+    if (!result) return;
+    this.selected = null;
+    this.dialog.close();
+    this.saveCurrent();
+    this.assignmentMotion?.finish();
+    void this.present(result.state, events);
   }
   openDecision(s, content) {
     this.reviewingDecision = false;

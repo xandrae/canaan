@@ -40,6 +40,8 @@
 @import "./visual-language.css";
 @import "./table-layout.css";
 @import "./card-draft.css";
+@import "./heal-choice.css";
+@import "./omen-choice.css";
 @import "./board-motion.css";
 @import "./campaign-map.css";
 @import "./caravan-art.css";

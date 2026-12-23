@@ -1,0 +1,76 @@
+/* Sharing care (HealChoices.js): every wounded member at once, a count of care under each. */
+.heal-choice .heal-members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 12px;
+  margin: 18px 0 8px;
+}
+.heal-member {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  border-radius: 14px;
+  transition: background .2s ease, box-shadow .2s ease;
+}
+.heal-member.is-healed { background: #7fd07a22; box-shadow: inset 0 0 0 2px #5fa35a88; }
+.heal-member .bronze-token.heal-add {
+  --card-width: 112px;
+  width: var(--card-width);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #3f3020;
+  cursor: pointer;
+}
+.heal-member .heal-add .token-caption, .heal-member .heal-add .reward-role { display: none; }
+.heal-member .heal-add:disabled { cursor: default; filter: none; opacity: 1; }
+.heal-hp { font-size: 15px; color: #3a2410; }
+.heal-hp b { font-size: 19px; }
+.heal-hp em { font-style: normal; font-weight: 700; color: #2f7a35; }
+.heal-count { display: inline-flex; align-items: center; gap: 10px; }
+.heal-count b { min-width: 1.2em; text-align: center; font-size: 20px; color: #2f7a35; }
+.heal-choice .heal-count .quiet-button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+}
+.heal-left { min-height: 1.4em; margin: 4px 0 0; text-align: center; font-style: italic; color: #5a3d22; }
+
+/* Written choices (V2App showDecision): the region's painting above, chips before each sentence. */
+.text-choice-scene {
+  height: 110px;
+  margin: -4px 0 14px;
+  border-radius: 10px;
+  background-size: cover;
+  background-position: center 40%;
+  box-shadow: inset 0 0 0 2px #9c794b88, 0 3px 10px #3a241033;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.text-choice .v2-options .choice-inline { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; text-align: left; }
+.text-choice .v2-options .choice-inline > span:last-child { font-size: 15px; line-height: 1.35; }
+.text-choice .choice-inline .choice-chips {
+  position: static;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 4px;
+  min-width: 52px;
+}
+.text-choice .choice-chips .domain-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #fff3d6e6;
+  color: #3a2410;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 1px #9c794b88;
+}
+.text-choice .choice-chips .domain-value .icon { width: 16px; height: 16px; }
+.text-choice .choice-chips .is-cost { background: #f6d6c8; color: #8a2f16; }
+.text-choice .choice-chips .is-care { background: #dcefd6; color: #2f6a2f; }

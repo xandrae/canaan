@@ -1,0 +1,66 @@
+/* Lecture des présages (OmenChoices.js): numbered places for the next draws, the cards still to lay below. */
+.omen-choice .omen-slots {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 18px 0 10px;
+  padding: 0;
+  list-style: none;
+}
+.omen-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 128px;
+  min-height: 182px;
+  padding: 22px 8px 8px;
+  border: 2px dashed #9c794b99;
+  border-radius: 14px;
+  background: #f4e6c855;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.omen-slot.is-filled, .omen-slot.is-fixed { border-style: solid; background: #e9d5a855; }
+.omen-slot.is-fixed { opacity: .7; }
+.omen-slot.is-target { border-color: #c9962e; background: #f1cf7a55; transform: translateY(-3px); }
+.omen-rank {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #6b4420;
+  color: #fff6e0;
+  font-weight: 700;
+  font-size: 16px;
+  box-shadow: 0 2px 6px #3a241055;
+}
+.omen-hole { font-size: 13px; font-style: italic; text-align: center; color: #6b4e2e; }
+.omen-pool {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  min-height: 150px;
+  margin: 6px 0 4px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #3a24100f;
+}
+.omen-pool[hidden] { display: none; }
+.omen-choice .bronze-token.omen-card {
+  --card-width: 104px;
+  width: var(--card-width);
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #3f3020;
+  cursor: grab;
+}
+.omen-choice .omen-card .token-caption, .omen-choice .omen-card .reward-role { display: none; }
+.omen-choice .omen-card { touch-action: none; }
+.omen-choice .omen-card.is-dragged { position: relative; z-index: 5; cursor: grabbing; transition: none; filter: drop-shadow(0 10px 14px #3a241066); }
+.omen-pool.is-target { box-shadow: inset 0 0 0 2px #c9962e; }
+.omen-choice button.omen-card:hover, .omen-choice button.omen-card:focus-visible { transform: translateY(-3px); }

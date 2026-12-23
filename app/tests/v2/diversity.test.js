@@ -220,3 +220,16 @@ test("known all-on-main blockade still loses, while an unanalysed tactical power
     if (!tactical) assert.equal(s.defeatReason, "blocked");
   }
 });
+test("the omen screen reads every position of an omen reading, then hands the order back in a row", async () => {
+  const { omenOffer } = await import("../../src/ui/v2/OmenChoices.js");
+  let { e, s } = fixture(); for (const id of ["m1", "m2", "m3", "m4"]) moveCard(s, id, { zone: "deck" });
+  const ids = s.zones.deck.slice(0, 3).map((c) => c.id), id = add(s, "presages");
+  s = act(e, s, { type: "PLAY_POWER", cardId: id });
+  const offer = omenOffer(s, s.decision);
+  assert.deepEqual(offer.cards.map((c) => c.id), ids); assert.deepEqual(offer.placed, []);
+  // The screen sends all but the last card, one decision after the other.
+  for (const next of [ids[1], ids[2]]) { assert.ok(omenOffer(s, s.decision)); s = choose(e, s, next); }
+  assert.equal(s.decision, null);
+  assert.deepEqual(s.zones.deck.slice(0, 3).map((c) => c.id), [ids[1], ids[2], ids[0]]);
+  assert.equal(omenOffer(s, { options: [{ id: "x", effects: [{ type: "heal-offer" }] }] }), null);
+});
