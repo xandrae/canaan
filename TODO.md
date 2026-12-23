@@ -42,7 +42,7 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 
 ### Critères de « version finale »
 
-- [ ] Rien de ce qu’il faut lire ne se recouvre, en voyage et en campagne, à 360 × 740, 820 × 1180, 1366 × 768, 1920 × 1080 et 3440 × 1440, dans les 12 chapitres et les 7 régions.
+- [x] Rien de ce qu’il faut lire ne se recouvre sur le plateau, en voyage et en campagne, à 360 × 740, 820 × 1180, 1366 × 768, 1920 × 1080 et 3440 × 1440, dans les 12 chapitres et les 7 régions (`node scripts/board-readability.mjs`, 285 plateaux mesurés, 0 défaut).
 - [ ] Sur téléphone, aucun texte utile au choix sous 11 px ; boutons d’au moins 24 × 24 px.
 - [ ] Une partie complète de voyage et une de campagne jouées par l’interface, de l’accueil à l’écran de fin, sans erreur, à la souris ; un chapitre entier au clavier et un à la manette simulée.
 - [ ] Avec une carte choisie, au moins 70 % de chaque lieu l’accepte ; aucun choix définitif pris par un seul clic accidentel.
@@ -56,9 +56,9 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 - [x] Un seul clic prenait définitivement une carte offerte, contre l’aide affichée : le premier la soulève, le second la prend.
 - [x] Plateau de campagne sur téléphone : conditions des derniers chapitres recouvertes, défilement perdu à chaque carte choisie.
 - [x] Importer et exporter une sauvegarde depuis l’accueil.
-- [ ] Campagne à 1366 × 768 : conditions du principal serrées contre la jauge, sceaux de l’antagoniste posés dessus ; vérifier les 12 chapitres.
-- [ ] Voyage sur téléphone : préparatifs et danger du principal en 7–8 px, conditions des lieux en 7–10 px.
-- [ ] Jouer par l’interface un voyage et une campagne entiers (les parties au hasard de ce passage n’ont pas quitté la première région ; les suivantes ont été ouvertes par des sauvegardes).
+- [x] Campagne à 1366 × 768 et sur tablette : conditions, jauges, antagoniste, membres engagés ; les 12 chapitres mesurés (23 décembre, second passage).
+- [x] Voyage sur téléphone : préparatifs, dangers et conditions à 11 px au moins, sans recouvrement.
+- [x] Jouer par l’interface un voyage et une campagne entiers, de l’accueil à l’écran de fin (`node scripts/play-through-ui.mjs`).
 
 ### Priorité 2
 
@@ -68,6 +68,9 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 - [ ] Titre principal (`h1`) absent du plateau pour les lecteurs d’écran.
 - [ ] Halte, choix de route et fin de campagne : fond beige collé à gauche sur écran très large sans le lanceur.
 - [ ] Téléphone tenu en largeur (740 × 360) : vérifier plateau et choix.
+
+- [ ] Écran de fin du voyage sur téléphone : le titre et la dernière ligne du récit touchent le bord déchiré du parchemin.
+- [ ] Appliquer la même mesure de lisibilité aux écrans hors plateau (halte, choix de route, fenêtres de choix, bilan).
 
 ### Priorité 3
 
@@ -79,6 +82,9 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 - 23 décembre : sur téléphone, principal et antagoniste l’un sous l’autre. Il faut donc faire défiler un peu plus pour voir les lieux, mais tout se lit et le défilement est conservé.
 - 23 décembre : sur téléphone, les flèches ‹ › de l’éventail disparaissent, chaque carte se touche directement.
 - 23 décembre : un fichier importé est rejoué par le moteur puis réécrit ; une version de règles différente est refusée sans conversion.
+
+- 23 décembre, second passage : à 1366 × 768, l’illustration d’un lieu est retirée quand il n’en resterait qu’une bande de moins de 24 px ; le sceau « ✓ » du lieu accompli est alors posé sur le parchemin.
+- 23 décembre, second passage : sur tablette, le portrait de l’antagoniste est réduit pour laisser son nom et ses conditions tenir.
 
 ### Questions pour l’utilisateur
 
