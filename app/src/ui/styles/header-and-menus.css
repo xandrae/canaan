@@ -121,6 +121,31 @@
 }
 @keyframes journal-slide { from { translate: 40px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .game-dialog:has(> .journal-sheet) { animation: none; } }
+.journal-sheet h2 { margin: 22px 0 12px; }
+.journal-turn { margin: 0 0 14px; }
+.journal-turn h3 {
+  position: sticky;
+  top: -1px;
+  z-index: 1;
+  margin: 0 0 6px;
+  padding: 4px 0;
+  border-bottom: 1px solid #9c794b66;
+  background: inherit;
+  font: 600 13px/1.3 var(--display, sans-serif);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #7a5a32;
+}
+.journal-turn:first-child h3 { color: #8a3f1c; }
+.journal-turn ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.journal-entry { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; font-size: 14px; line-height: 1.35; }
+.journal-entry small { display: block; margin-top: 1px; font-size: 12px; font-style: italic; opacity: .78; }
+.journal-icon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #9c794b26; color: #6b4a24; }
+.journal-icon .icon { width: 14px; height: 14px; }
+.journal-entry.tone-damage .journal-icon { background: #a8433026; color: #9a3a22; }
+.journal-entry.tone-success .journal-icon { background: #c8962f33; color: #7a5410; }
+.journal-entry.tone-recover .journal-icon { background: #5fa35a2b; color: #2f7a35; }
+.journal-empty { font-style: italic; opacity: .8; }
 
 /* ---------- Places: with a mouse the name's hover says everything; « i » only for touch ---------- */
 @media (hover: hover) and (pointer: fine) {

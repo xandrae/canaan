@@ -43,7 +43,7 @@ import {
   isGlobalPower,
 } from "./dragTargets.js";
 import { RegionResources } from "./RegionResources.js";
-import { journalLines } from "./JournalEntries.js";
+import { journalMarkup } from "./JournalEntries.js";
 import { RegionEffects } from "./RegionEffects.js";
 import { AssignmentMotion, canOverlapAssignment } from "./AssignmentMotion.js";
 import { gaugeValue, fillGauge } from "./BoardMotion.js";
@@ -1118,9 +1118,10 @@ export class V2App {
         onEnd: () => this.endTurn(),
         onZone: (zone) => this.list(zone),
         onLog: () => {
-          this.textDialog("log", "Journal du voyage", journalLines(s, Infinity));
+          const sheet = html('<section class="journal-sheet"><h2>' + (s.campaign ? "Journal du chapitre" : "Journal du voyage") + '</h2><div class="journal-turns">' + journalMarkup(s, esc, icon) + "</div></section>");
+          sheet.prepend(closeButton(() => this.dialog.close()));
           // The journal opens as a panel along the right edge, beside its tab, not in the middle.
-          this.dialog.element.firstElementChild?.classList.add("journal-sheet");
+          this.dialog.open("log", sheet);
         },
       }),
     );
