@@ -72,7 +72,7 @@ export function dangerSignal(objective) {
 }
 
 export function threatSignals(objective, ready) {
-  const row = html('<span class="objective-threat-signals" aria-label="Dangers et effets du lieu"></span>');
+  const row = html('<span class="objective-threat-signals" role="group" aria-label="Dangers et effets du lieu"></span>');
   const benefits = html('<span class="objective-safe-signals"></span>');
   const dangers = html('<span class="objective-danger-signals"></span>');
   row.append(benefits, dangers);
