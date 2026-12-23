@@ -179,7 +179,7 @@ try {
     Start-Sleep -Milliseconds 150
   }
 
-  # 2. Fenêtre d'accueil : une fenêtre d'application centrée, sans barre d'adresse.
+  # 2. Fenêtre d'accueil : une fenêtre d'application sur toute la zone de travail, sans barre d'adresse.
   $browser = Find-Browser
   if (-not $browser) {
     Write-Log "Ni Edge ni Chrome : navigateur par défaut"
@@ -189,10 +189,11 @@ try {
   }
   Enable-AutoFullscreen
   $area = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-  $width = [Math]::Min(1280, [int]($area.Width * 0.82))
-  $height = [Math]::Min(780, [int]($area.Height * 0.82))
-  $left = $area.Left + [int](($area.Width - $width) / 2)
-  $top = $area.Top + [int](($area.Height - $height) / 2)
+  # Toute la zone de travail dès l'accueil : la partie garde la même fenêtre, sans saut de taille.
+  $width = $area.Width
+  $height = $area.Height
+  $left = $area.Left
+  $top = $area.Top
   $arguments = @(
     "--app=$launcherUrl",
     "--user-data-dir=`"$profileDir`"",

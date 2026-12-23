@@ -474,15 +474,8 @@ function fitFrame(frame) {
 function play({ profile, mode, action, replace = false }) {
   leaving = true;
   enterFullscreen();
-  if (!document.fullscreenElement && !prefs.launcher.fullscreen) {
-    // Launcher windows open small; give the board the whole screen.
-    try {
-      if (outerWidth < screen.availWidth - 40) {
-        moveTo(screen.availLeft ?? 0, screen.availTop ?? 0);
-        resizeTo(screen.availWidth, screen.availHeight);
-      }
-    } catch { /* regular tabs ignore this */ }
-  }
+  // The window keeps its size: the home screen already opens on the whole working area
+  // (Canaan.ps1), so starting a game does not make it jump.
   sound("unlock", 0.9);
   stopMusic(900);
   document.body.classList.add("is-leaving");
