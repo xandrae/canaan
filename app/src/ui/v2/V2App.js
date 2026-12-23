@@ -61,6 +61,25 @@ import { symbolsLegend } from "./symbols.js";
 import {
   eventText,
 } from "./presenters.js";
+/** What a written choice gives or costs, in the same chips as the cards: read before the sentence. */
+function choiceChips(option) {
+  const chips = [];
+  const add = (name, value = "", cls = "") => chips.push('<span class="domain-value ' + cls + '">' + icon(name) + (value ? "<b>" + esc(value) + "</b>" : "") + "</span>");
+  for (const e of option.effects ?? []) {
+    if (e.type === "heal-offer") add("hp", "+" + e.remaining, "is-care");
+    else if (e.type === "heal") add("hp", "+" + (e.amount ?? 1), "is-care");
+    else if (e.type === "gain-supplies") add("vivres", "+" + e.amount);
+    else if (e.type === "campaign-pay-supplies") add("vivres", "−" + e.amount, "is-cost");
+    else if (e.type === "equip-offer" || e.type === "equip") add("equipment", e.amount ? "+" + e.amount : "", e.domain ?? "");
+    else if (e.type === "campaign-xp") add("star", "+1");
+    else if (["damage", "campaign-digue-damage", "board-hit"].includes(e.type)) add("wound", e.amount ? String(e.amount) : "", "is-cost");
+    else if (e.type === "shield") add("shield", "", "is-care");
+    else if (e.type === "draw") add("cards", "+" + e.count);
+    else if (e.type === "campaign-recruit") add("recruit");
+  }
+  if (!chips.length) add(option.id === "skip" ? "danger-off" : "route");
+  return '<span class="card-domains choice-chips" aria-hidden="true">' + [...new Set(chips)].join("") + "</span>";
+}
 export class V2App {
   constructor(root) {
     this.root = root;
@@ -522,8 +541,11 @@ export class V2App {
       return;
     }
     const d = decision,
+      scene = regionScene(s.region.id),
       el = html(
-        '<section><p class="eyebrow">À vous de choisir</p><h2>' +
+        '<section class="text-choice">' +
+          (scene ? '<div class="text-choice-scene" aria-hidden="true" style="background-image:url(&quot;' + esc(scene) + '&quot;)"></div>' : "") +
+          '<p class="eyebrow">À vous de choisir</p><h2>' +
           esc(d.title) +
           '</h2><div class="v2-options">' +
           d.options
@@ -531,9 +553,9 @@ export class V2App {
               (o) =>
                 '<button class="choice-inline" data-option="' +
                 esc(o.id) +
-                '">' +
+                '">' + choiceChips(o) + "<span>" +
                 esc(o.label ?? o.id) +
-                "</button>",
+                "</span></button>",
             )
             .join("") +
           "</div></section>",
