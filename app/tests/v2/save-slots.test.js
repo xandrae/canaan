@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROFILES, profileNumber, saveKey, describeSave, clearProfile } from "../../src/ui/v2/saveSlots.js";
+import { PROFILES, profileNumber, saveKey, describeSave, clearProfile, exportText, readExport, storeImport } from "../../src/ui/v2/saveSlots.js";
+import { CampaignSession } from "../../src/application/v2/CampaignSession.js";
 import { JourneySession } from "../../src/application/v2/JourneySession.js";
 
 function memory(entries = {}) {
@@ -41,4 +42,43 @@ test("supprimer un profil n’efface que ses deux sauvegardes", () => {
   });
   clearProfile(2, storage);
   assert.deepEqual(storage.keys().sort(), [saveKey(1, "journey"), "canaan.v2.journey-save.p2.archive.ancienne"].sort());
+});
+
+function played(session) {
+  const card = session.getState().zones.hand.find((c) => c.type === "minion");
+  const place = session.getState().objectives.find((o) => o.kind === "main");
+  assert.equal(session.send({ type: "ASSIGN", cardId: card.id, objectiveId: place.id }).error, null);
+  return session;
+}
+
+test("une sauvegarde exportée se retrouve à l’identique dans un autre profil", () => {
+  for (const [mode, session] of [
+    ["journey", played(new JourneySession({ seed: 7, banner: "builders", difficulty: "hard" }))],
+    ["campaign", played(new CampaignSession({ seed: 7, banner: "builders", difficulty: "hard", heroId: "elem" }))],
+  ]) {
+    const storage = memory({ [saveKey(1, mode)]: JSON.stringify(session.exportSave()) });
+    const found = readExport(exportText(1, mode, storage));
+    assert.equal(found.mode, mode);
+    assert.equal(storeImport(3, found, storage), true);
+    assert.equal(storage.getItem(saveKey(3, mode)), storage.getItem(saveKey(1, mode)));
+    assert.equal(describeSave(3, mode, storage).status, "save");
+  }
+  assert.equal(exportText(2, "journey", memory()), null);
+});
+
+test("le bilan de fin de voyage s’importe, et une partie d’avant garde sa règle de rappel", () => {
+  const save = played(new JourneySession({ seed: 7 })).exportSave();
+  delete save.recall;
+  const found = readExport(JSON.stringify({ report: {}, save }));
+  assert.equal(found.mode, "journey");
+  assert.equal(found.save.recall, undefined);
+});
+
+test("un fichier étranger, abîmé ou d’une autre version est refusé sans rien écrire", () => {
+  const save = new JourneySession({ seed: 7 }).exportSave();
+  for (const text of ["", "{ abîmé", "null", "[]", '{"format":"toString"}', "x".repeat(2_000_001),
+    JSON.stringify({ ...save, rulesetId: "journey.1" }),
+    JSON.stringify({ ...save, commands: [{ type: "TRICHE" }] })]) {
+    assert.ok(readExport(text).error, text.slice(0, 40));
+  }
 });

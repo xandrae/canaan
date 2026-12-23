@@ -8,6 +8,8 @@ import { DIFFICULTIES } from "../../content/v2/difficulties.js";
 import { JOURNEY_STAGES } from "../../content/v2/journey.js";
 import { CAMPAIGN_REGIONS, campaignPlayableCount } from "../../content/v2/campaign.js";
 import { regionName } from "./names.js";
+import { RegionSaveStore } from "../../infrastructure/RegionSaveStore.js";
+import { CampaignSaveStore } from "../../infrastructure/CampaignSaveStore.js";
 
 export const PROFILES = [1, 2, 3];
 const BASE = { journey: "canaan.v2.journey-save", campaign: "canaan.v2.campaign-save" };
@@ -57,6 +59,41 @@ export function describeSave(profile, mode, storage = globalThis.localStorage) {
   } catch {
     return { status: "unreadable", text: "Sauvegarde d’une autre version : conservée, mais non reprise." };
   }
+}
+
+const FORMATS = { "canaan-region": "journey", "canaan-campaign": "campaign" };
+const MAX_FILE = 2_000_000;
+
+/** The profile's save as stored, to be written to a file (null when there is none). */
+export function exportText(profile, mode, storage = globalThis.localStorage) {
+  try { return storage.getItem(saveKey(profile, mode)); } catch { return null; }
+}
+
+/**
+ * Reads an exported file without storing anything: a save, or the end-of-voyage report that holds one.
+ * The game is replayed command by command, and only that verified replay is kept.
+ * @returns {{ mode: "journey"|"campaign", save: object } | { error: string }}
+ */
+export function readExport(text) {
+  if (typeof text !== "string" || text.length > MAX_FILE) return { error: "Ce fichier est trop volumineux pour une sauvegarde de Canaan." };
+  let save;
+  try { save = JSON.parse(text); } catch { return { error: "Ce fichier n’est pas une sauvegarde de Canaan." }; }
+  if (save?.report && save.save) save = save.save;
+  const mode = Object.hasOwn(FORMATS, save?.format ?? "") ? FORMATS[save.format] : null;
+  if (!mode) return { error: "Ce fichier n’est pas une sauvegarde de Canaan." };
+  try {
+    const session = mode === "campaign" ? new CampaignSession() : new JourneySession();
+    session.restore(save);
+    return { mode, save: session.exportSave() };
+  } catch {
+    return { error: "Cette sauvegarde vient d’une autre version du jeu ou elle est abîmée. Rien n’a été changé." };
+  }
+}
+
+/** Puts a save checked by readExport into a profile. False when the browser refuses to store it. */
+export function storeImport(profile, { mode, save }, storage = globalThis.localStorage) {
+  const Store = mode === "campaign" ? CampaignSaveStore : RegionSaveStore;
+  return new Store(() => storage, saveKey(profile, mode)).write(save);
 }
 
 /** Removes a profile's two saves (archives of older rule versions are kept). */

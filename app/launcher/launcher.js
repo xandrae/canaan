@@ -1,11 +1,12 @@
 // Canaan launcher: title screen shown before the game (Windows launcher or any browser).
-// It only reads the game's saves and shares the game's audio preferences; it never writes a save.
+// It reads the game's saves and shares the game's audio preferences; it writes a save only when
+// the player imports a file, once the game has replayed and accepted it.
 import { actionForKey, actionForButton } from "../src/ui/input/bindings.js";
 import { controls } from "../src/ui/input/controls.js";
 import { GamepadReader } from "../src/ui/input/Gamepad.js";
 import { ControlsPanel } from "../src/ui/input/ControlsPanel.js";
 import { TUTORIAL_KEY } from "../src/ui/tutorial/steps.js";
-import { PROFILES, describeSave, clearProfile } from "../src/ui/v2/saveSlots.js";
+import { PROFILES, describeSave, clearProfile, exportText, readExport, storeImport } from "../src/ui/v2/saveSlots.js";
 
 const AUDIO_KEY = "canaan.audio.v1"; // shared with src/infrastructure/preferences.js
 const LAUNCHER_KEY = "canaan.launcher.v1";
@@ -249,6 +250,7 @@ function profileMenu(profile, focus = 0) {
       else modeMenu(profile, mode, saves[mode]);
     },
   }));
+  entries.push({ label: "Importer une sauvegarde", hint: "Un fichier exporté depuis Canaan.", run: () => pickImport(profile) });
   entries.push(back());
   showMenu(`Profil ${profile}`, entries, () => profilesMenu(profile - 1), focus);
 }
@@ -260,6 +262,7 @@ function modeMenu(profile, mode, save) {
     hint: save.status === "save" ? "Remplace la partie en cours de ce profil." : save.status === "unreadable" ? save.text : "La partie terminée laisse la place.",
     run: () => save.status === "save" ? replaceMenu(profile, mode) : play({ profile, mode, action: "new", replace: true }),
   });
+  entries.push({ label: "Exporter la sauvegarde", hint: "Un fichier à garder ou à emporter sur un autre ordinateur.", run: () => exportSave(profile, mode) });
   entries.push(back());
   showMenu(`Profil ${profile} · ${MODES[mode].name}`, entries, () => profileMenu(profile, mode === "campaign" ? 0 : 1));
 }
@@ -275,6 +278,53 @@ function deleteMenu(profile) {
       run: () => { clearProfile(profile); sound("cancel", 0.7); announce(`Profil ${profile} supprimé.`); profilesMenu(profile - 1); } },
     back("Annuler"),
   ], () => profilesMenu(profile - 1), 1);
+}
+/** Writes the save to a file, as it is stored. */
+function exportSave(profile, mode) {
+  const text = exportText(profile, mode);
+  if (!text) return;
+  sound("unlock", 0.5);
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `canaan-${mode === "campaign" ? "campagne" : "voyage"}-profil-${profile}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  announce("Sauvegarde exportée.");
+}
+/** Asks for a file, checks it, then stores it; a game in progress is replaced only after a yes. */
+function pickImport(profile) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json,application/json";
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const found = readExport(await file.text().catch(() => ""));
+    if (found.error) return importResult(profile, found.error);
+    const current = describeSave(profile, found.mode);
+    const store = () => {
+      if (!storeImport(profile, found)) return importResult(profile, "Le navigateur n’a pas pu enregistrer cette sauvegarde. Rien n’a été changé.");
+      sound("unlock", 0.7);
+      announce(`Sauvegarde importée dans le profil ${profile}.`);
+      const save = describeSave(profile, found.mode);
+      modeMenu(profile, found.mode, save);
+    };
+    if (current.status === "empty") return store();
+    showMenu(`Profil ${profile} · importer`, [
+      { label: `Remplacer ${MODES[found.mode].the}`, hint: "La sauvegarde de ce profil sera remplacée par celle du fichier.", save: current.text, danger: true, run: store },
+      back("Annuler"),
+    ], () => profileMenu(profile, 2), 1);
+  });
+  input.click();
+}
+function importResult(profile, text) {
+  sound("cancel", 0.6);
+  announce(text);
+  showMenu(`Profil ${profile} · importer`, [
+    { label: "Choisir un autre fichier", hint: text, run: () => pickImport(profile) },
+    back(),
+  ], () => profileMenu(profile, 2), 1);
 }
 function announce(text) { $("[data-announcer]").textContent = text; }
 
