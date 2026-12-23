@@ -44,3 +44,13 @@ test("the rows drawn over a place let the chosen card through, except their own 
   assert.match(css, /\.objective-effects button,[\s\S]*pointer-events: auto/);
   assert.match(read("../../src/ui/styles/index.css"), /@import "\.\/place-target\.css";/);
 });
+
+test("a card choice opens on the lifted card, not on the arrow beside the fan", () => {
+  assert.match(read("../../src/ui/v2/CardChoices.js"), /entries\[0\]\.button\.dataset\.firstFocus = "";/);
+  assert.match(read("../../src/ui/components/Dialog.js"), /querySelector\("\[data-first-focus\]"\) \?\?/);
+});
+
+test("a single click never takes a card: the pointer lifts it first, whatever the focus did", () => {
+  const source = read("../../src/ui/v2/CardChoices.js");
+  assert.match(source, /e\.detail \? clicked === entry : picked === entry/);
+});

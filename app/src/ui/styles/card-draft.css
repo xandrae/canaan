@@ -69,6 +69,8 @@
   from { opacity: 0; translate: 0 120px; scale: .55; }
 }
 
+/* What the lifted card does, then the button that takes it. */
+.card-draft .draft-confirm { display: flex; flex-direction: column; align-items: center; }
 .card-draft .draft-detail { min-height: 52px; margin: 0 0 12px; max-width: 640px; line-height: 1.4; }
 .card-draft .draft-detail b { display: block; font-size: 21px; color: #6a4517; }
 .card-draft .draft-detail span { font-size: 15px; color: #3f3020; }
@@ -119,3 +121,22 @@
 .card-draft .draft-step:hover, .card-draft .draft-step:focus-visible { filter: brightness(1.15); }
 .card-draft .draft-hint { margin: 2px 0 0; font-size: 12px; opacity: .75; text-align: center; }
 @media (hover: none) { .card-draft .draft-hint { display: none; } }
+
+@media (max-width: 620px) {
+  /* Cards to choose from: three per row, all touchable, so the side arrows (which left a
+     single column) go away; what the lifted card does and the button that takes it stay in sight. */
+  .game-dialog:has(> .card-draft) { padding: 14px 8px 0; }
+  .card-draft .draft-step { display: none; }
+  .card-draft .draft-row > .draft-fan { gap: 14px 6px; }
+  .card-draft .draft-fan > .bronze-token.reward-member-card { --card-width: 96px; }
+  .game-dialog > .card-draft .draft-detail { min-height: 0; margin: 0 0 6px; }
+  .game-dialog > .card-draft .draft-confirm {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    width: 100%;
+    padding: 18px 0 8px;
+    background: linear-gradient(#0b080500, #0b0805f2 18px);
+  }
+  .game-dialog > .card-draft .decision-tools { margin: 4px 0 14px; }
+}

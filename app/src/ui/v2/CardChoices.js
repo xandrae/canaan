@@ -60,8 +60,8 @@ export function CardChoices(state, decision, onChoose) {
           ? "<p>Équipez un membre du groupe qui a réussi l’objectif.</p>"
           : "") +
       '<div class="reward-member-grid draft-fan" style="--n:' + cards.length + '"></div>' +
-      '<p class="draft-detail" aria-live="polite"><b></b><span></span></p>' +
-      '<div class="card-choice-actions"><button type="button" class="primary-button draft-take"></button></div></section>',
+      '<div class="draft-confirm"><p class="draft-detail" aria-live="polite"><b></b><span></span></p>' +
+      '<div class="card-choice-actions"><button type="button" class="primary-button draft-take"></button></div></div></section>',
   );
   if (equipment && cards.length) {
     const domain = cards[0].equipment.domain;
@@ -84,6 +84,7 @@ export function CardChoices(state, decision, onChoose) {
   if (dealt && dealt === lastDealt) el.classList.add("is-redealt");
   lastDealt = dealt;
   let picked = null,
+    clicked = null,
     taken = false;
   const entries = cards.map((option, i) => {
     const card = choiceCard(state, option),
@@ -101,7 +102,14 @@ export function CardChoices(state, decision, onChoose) {
     const text = [namedText(option.label, state.region.id), card.talent ? talentLabels[card.talent] : "", replacement]
       .filter((t) => t && t !== cardLabel(card)).join(" · ");
     const entry = { option, card, button, action, name, text };
-    button.addEventListener("click", () => (picked === entry || isQuick(option) ? (pick(entry), choose()) : pick(entry)));
+    button.addEventListener("click", (e) => {
+      // Pressing a button focuses it, which already lifts the card: with a pointer, only a
+      // card clicked once before is taken. Enter and the gamepad (detail 0) take the lifted one.
+      const sure = isQuick(option) || (e.detail ? clicked === entry : picked === entry);
+      clicked = entry;
+      pick(entry);
+      if (sure) choose();
+    });
     button.addEventListener("focus", () => pick(entry));
     button.addEventListener("pointerenter", () => read(entry));
     button.addEventListener("pointerleave", () => picked && read(picked));
@@ -179,7 +187,10 @@ export function CardChoices(state, decision, onChoose) {
       step(delta > 0 ? 1 : -1);
     }, { passive: false });
   }
-  if (entries.length) pick(entries[0]);
+  if (entries.length) {
+    pick(entries[0]);
+    entries[0].button.dataset.firstFocus = "";
+  }
   else take.remove();
   return el;
 }
