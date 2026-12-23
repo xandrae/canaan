@@ -123,14 +123,16 @@ test("card batches fly before commit and present recoveries after the normal dra
   const originalMatch = globalThis.matchMedia;
   globalThis.matchMedia = () => ({ matches: false });
   try {
-    const trace = [], root = { querySelector: selector => selector }, view = {
-      zone: id => id, card: id => id, fly: (source, destination) => trace.push(`fly:${source}:${destination}`),
-      highlight() {}, caption(_anchor, data) { trace.push(data.title); }, announce() {},
-    };
+    const trace = [], root = { querySelector: selector => selector };
+    // Each real card travels between its pile and its own place in the hand.
+    const node = (id) => ({ id, getBoundingClientRect: () => ({ left: 0, top: 0, width: 80, height: 100 }),
+      animate: (frames) => { trace.push(`travel:${id}:${frames[0].translate === "0 0" ? "out" : "in"}`); return { finished: Promise.resolve(), cancel() {} }; } });
+    const view = { zone: node, card: node, highlight() {}, caption(_anchor, data) { trace.push(data.title); }, announce() {} };
     for (const operation of ["discard", "draw", "recall"]) {
-      await presentBatch({ event: { operation, events: [{ cardId: "m1" }, { cardId: "m2" }] }, signal: { aborted: false }, commit: () => trace.push(`commit:${operation}`), wait: async () => {} }, view, root, []);
+      await presentBatch({ event: { operation, events: [{ cardId: "m1" }, { cardId: "m2" }] }, signal: { aborted: false }, commit: () => trace.push(`commit:${operation}`), wait: async () => {}, getSpeed: () => 1, isSkipping: () => false }, view, root, []);
     }
-    assert.ok(trace.indexOf("fly:m1:discard") < trace.indexOf("commit:discard"));
+    assert.ok(trace.indexOf("travel:m1:out") < trace.indexOf("commit:discard"), "a discarded card leaves the hand before the board changes");
+    assert.ok(trace.indexOf("commit:draw") < trace.indexOf("travel:m2:in"), "a drawn card comes to its own place once it is in the hand");
     assert.ok(trace.indexOf("commit:draw") < trace.indexOf("commit:recall"));
     assert.ok(trace.includes("Retour en main"));
   } finally { globalThis.matchMedia = originalMatch; }
