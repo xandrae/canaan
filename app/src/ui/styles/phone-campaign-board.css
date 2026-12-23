@@ -1,29 +1,47 @@
-/* Campaign board on phones (620 px and less): nothing to read may cover something else. */
+/* Boards on phones (620 px and less): nothing to read may cover something else. */
 @media (max-width: 620px) {
-  /* Campaign board: the main road, then the opponent, each on the full width. Side by side,
-     the late chapters (influence and three domains) no longer fitted in half a screen. */
-  .v2-shell .campaign-board { grid-template-rows: max-content max-content; align-content: start; gap: 8px; }
-  .v2-shell .campaign-board .main-slot { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 8px; margin: 0; }
-  .v2-shell .campaign-board .main-slot > .objective { height: auto; min-height: max-content; }
-  .v2-shell .campaign-board .main-objective .objective-content,
-  .v2-shell .campaign-board .main-objective.is-ready .objective-content,
+  /* Voyage and campaign: the main road takes the height its words need. In the campaign the
+     opponent follows on the full width: side by side, the late chapters (influence and three
+     domains) no longer fitted in half a screen. */
+  .v2-shell .board { grid-template-rows: max-content max-content; align-content: start; }
+  .v2-shell .campaign-board { gap: 8px; }
+  .v2-shell .board .main-slot { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; gap: 8px; height: auto; margin: 0; }
+  .v2-shell .board .main-slot > .objective { height: auto; min-height: max-content; }
+  /* The same carved frame as in the voyage, all around the words and the members. */
+  .v2-shell .campaign-board .main-objective::before { inset: -32px -8px -18px; }
+  .v2-shell .board .main-objective .objective-content,
+  .v2-shell .board .main-objective.is-ready .objective-content,
   .v2-shell .campaign-board .main-objective:has(.threshold-domain) .objective-content {
-    grid-template-rows: auto 18px 6px auto auto minmax(26px, auto);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 20px 10px auto auto minmax(26px, auto);
     flex: 1 0 auto;
     height: auto;
     min-height: max-content;
-    padding: 24px 20px 6px;
+    padding: 24px 20px 12px;
     row-gap: 3px;
   }
-  .v2-shell .campaign-board .main-objective .objective-title { min-height: 0; padding-right: 18px; }
-  .v2-shell .campaign-board .main-objective .objective-reward { position: static; }
-  .v2-shell .campaign-board .main-objective .objective-reward,
-  .v2-shell .campaign-board .main-objective .preparation-chip,
-  .v2-shell .campaign-board .main-objective .main-pressure-label { font-size: 11px; }
+  .v2-shell .board .main-objective .objective-title { min-height: 0; padding-right: 18px; }
+  .v2-shell .board .main-objective .objective-title h2 { font-size: 18px; line-height: 1.1; }
+  .v2-shell .board .main-objective .objective-reward { display: flex; flex-wrap: wrap; position: static; }
+  .v2-shell .board .main-objective .objective-reward,
+  .v2-shell .board .main-objective .preparation-chip,
+  .v2-shell .board .main-objective .main-pressure-label { font-size: 11px; line-height: 1.3; }
+  .v2-shell .board .objective-rule { gap: 4px 6px; }
+  /* Places too: three conditions, two gains and the members never pile up. */
+  .v2-shell .secondary-grid { grid-template-rows: none; grid-auto-rows: minmax(220px, max-content); }
+  .v2-shell .secondary-grid > .objective { height: auto; }
+  .v2-shell .secondary-grid .secondary-objective .objective-content { flex: 1 0 auto; min-height: max-content; }
+  .v2-shell .secondary-grid .secondary-objective .objective-rule { flex: 0 0 auto; min-height: 21px; }
+  .v2-shell .board .objective-rule,
+  .v2-shell .board .preparation-chip b,
+  .v2-shell .board .objective-progress > span,
+  .v2-shell .board .objective-effects :is(.reward-icon, .objective-threat-icon) > b,
+  .v2-shell .board .objective-rule :is(.threshold-domain, .threshold-neutral, .threshold-operator, .threshold-tick),
+  .v2-shell .board .objective-progress strong span { font-size: 11px; }
   .v2-shell .campaign-board .antagonist-objective .objective-content,
   .v2-shell .campaign-board .antagonist-objective.is-ready .objective-content {
     grid-template-columns: 76px minmax(0, 1fr);
-    grid-template-rows: auto 18px 6px auto auto minmax(24px, auto);
+    grid-template-rows: auto 20px 10px auto auto minmax(24px, auto);
     flex: 1 0 auto;
     height: auto;
     min-height: max-content;
