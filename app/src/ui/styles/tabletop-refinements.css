@@ -133,6 +133,19 @@
   .threshold-operator { font-size: 7px; }
 }
 .v2-shell .main-objective .objective-rule { display: block; }
+/* A threshold in several parts (Influence ET Science) stays together, read left to right. */
+.v2-shell .main-objective .objective-rule:has(.threshold-operator) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.v2-shell .main-objective .objective-rule:has(.threshold-operator) > span { margin-left: 0; }
+/* Each part of a threshold says whether it is reached: ticked and outlined in green, or left pale. */
+.threshold-tick { margin-left: 3px; font-style: normal; font-weight: 700; }
+.threshold-domain.is-met, .threshold-neutral.is-met { box-shadow: 0 0 0 2px #6fbf5f; }
+.threshold-neutral.is-met { padding: 1px 6px; border-radius: 999px; background: #e3f2d6; color: #2f6a2f; }
+.threshold-domain.is-met .threshold-tick { color: #d8f5c8; }
+.threshold-domain.is-missing { outline: 2px dashed #a0835a; outline-offset: 1px; }
+.threshold-neutral.is-missing { outline: 1px dashed #a0835a; outline-offset: 2px; border-radius: 999px; }
+.v2-shell .main-objective .objective-rule .threshold-operator { font-size: 10px; font-weight: 700; }
+.v2-shell .main-objective .objective-rule :is(.threshold-domain, .threshold-neutral) { font-size: 13px; }
+.v2-shell .main-objective .objective-rule .threshold-domain, .v2-shell .main-objective .objective-rule .threshold-domain * { color: #fff6e0; }
 @media (max-width: 620px) {
   .v2-shell .resources .end-turn { grid-column: 1; grid-row: 1; }
   .v2-shell .resources .v2-resources-values { grid-column: 2; grid-row: 1; }

@@ -16,11 +16,16 @@ export function objectiveThresholds(state, objective, condition = objective.cond
       `<span class="threshold-operator">ET</span><span class="threshold-neutral">${icon("hourglass")} ${objective.holdCount ?? 0}/${condition.turns}</span>`;
   }
   const n = score(state, { ...objective, condition });
+  // A part already reached is ticked; the parts still missing stay plain.
+  const met = n.ratio >= 1;
+  const tick = met ? '<i class="threshold-tick" aria-hidden="true">✓</i>' : "";
+  const said = esc(n.text + (met ? " · atteint" : " · à atteindre"));
+  const state_ = met ? " is-met" : " is-missing";
   if (condition.type === "domain") {
-    return `<span class="threshold-domain threshold-${esc(condition.domain)}" role="img" aria-label="${esc(n.text)}" title="${esc(n.text)}">${icon(condition.domain)}<b>${n.value}/${n.displayMax ?? n.max}</b></span>`;
+    return `<span class="threshold-domain threshold-${esc(condition.domain)}${state_}" role="img" aria-label="${said}" title="${said}">${icon(condition.domain)}<b>${n.value}/${n.displayMax ?? n.max}</b>${tick}</span>`;
   }
   if (condition.type === "members" || condition.type === "hp") {
-    return `<span class="threshold-neutral" role="img" aria-label="${esc(n.text)}" title="${esc(n.text)}">${icon(condition.type === "hp" ? "hp" : "recruit")}<b>${n.value}/${n.displayMax ?? n.max}</b></span>`;
+    return `<span class="threshold-neutral${state_}" role="img" aria-label="${said}" title="${said}">${icon(condition.type === "hp" ? "hp" : "recruit")}<b>${n.value}/${n.displayMax ?? n.max}</b>${tick}</span>`;
   }
-  return `<span class="threshold-neutral">${esc(n.text)}</span>`;
+  return `<span class="threshold-neutral${state_}" title="${said}">${esc(n.text)}${tick}</span>`;
 }
