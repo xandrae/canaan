@@ -49,6 +49,7 @@
 @import "./scene-board.css";
 @import "./header-and-menus.css";
 @import "./phone-campaign-board.css";
+@import "./board-readability.css";
 
 .v2-shell .objective.is-exceptional .objective-type-mark {
   color: #68441f;
