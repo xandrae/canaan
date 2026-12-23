@@ -107,6 +107,10 @@
 .campaign-route li.is-done .campaign-route-mark { background: #b8904c; color: #fff6dc; border-color: #b8904c; }
 .campaign-route li.is-current .campaign-route-mark { background: #e7bf63; color: #3d2a0f; border-color: #8a5a1f; }
 
+/* ---------- A game, not a page: text is not selected by clicks and drags ---------- */
+body { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; }
+
 /* ---------- Draw pile ---------- */
 .zone-note { margin: -4px 0 12px; font-size: 12px; font-style: italic; opacity: .8; }
 
