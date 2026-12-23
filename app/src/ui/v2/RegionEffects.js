@@ -165,7 +165,7 @@ export class RegionEffects {
       const antagonist = e.type === "objective-completed" && ctx.before.objectives.find(o => o.id === e.objectiveId && o.kind === "antagonist");
       const subtitle = antagonist ? `${antagonist.title} : sa menace cesse.` : text;
       if (e.type === "objective-completed") celebrate(this.shared.objective(e.objectiveId), ctx, { antagonist: Boolean(antagonist) });
-      const duration = ["turn-started", "shuffle"].includes(e.type) ? 220 : e.type === "region-completed" ? 380 : 500;
+      const duration = ["turn-started", "shuffle"].includes(e.type) ? 220 : e.type === "region-completed" ? 380 : e.type === "objective-completed" && !antagonist ? 900 : 500;
       this.shared.caption(
         anchor,
         { title: antagonist ? "Opposition neutralisée" : titles[e.type] ?? "", subtitle },

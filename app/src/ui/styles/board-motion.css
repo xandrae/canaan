@@ -39,3 +39,24 @@
   clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
   background: radial-gradient(circle at 40% 35%, #ffe9b8, #c99a52 50%, #6f4a1d);
 }
+
+/* A won place: a gold seal pressed onto it (BoardMotion.js celebrate). */
+.objective > .fx-seal {
+  position: absolute;
+  z-index: 7;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  border: 4px double #fff1c2;
+  background: radial-gradient(circle at 35% 30%, #f8dc8a, #c8902f 60%, #8a5a1f);
+  box-shadow: 0 4px 18px #3a2410aa, inset 0 0 12px #6b420f88;
+  color: #3d2508;
+  pointer-events: none;
+  text-align: center;
+}
+.objective > .fx-seal b { font-size: 46px; line-height: .9; }
+.objective > .fx-seal span { margin-top: -18px; font: 700 12px/1 var(--display, sans-serif); letter-spacing: .14em; text-transform: uppercase; }

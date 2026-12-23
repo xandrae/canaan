@@ -82,6 +82,23 @@ export function celebrate(node, ctx, { antagonist = false } = {}) {
     [{ transform: "translateX(-110%)", opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: "translateX(110%)", opacity: 0 }],
     { duration: ms, easing: "cubic-bezier(.4,0,.2,1)" },
   ).finished.then(() => sweep.remove(), () => sweep.remove());
+  // A gold seal is pressed onto the place and the frame glows: the place is won.
+  const seal = overlay(node, "fx-seal");
+  seal.innerHTML = "<b>✓</b><span>Accompli</span>";
+  seal.animate(
+    [
+      { opacity: 0, transform: "translate(-50%,-50%) scale(2.2) rotate(-14deg)" },
+      { opacity: 1, transform: "translate(-50%,-50%) scale(.92) rotate(-8deg)", offset: 0.22 },
+      { opacity: 1, transform: "translate(-50%,-50%) scale(1) rotate(-8deg)", offset: 0.3 },
+      { opacity: 1, transform: "translate(-50%,-50%) scale(1) rotate(-8deg)", offset: 0.85 },
+      { opacity: 0, transform: "translate(-50%,-50%) scale(1.05) rotate(-8deg)" },
+    ],
+    { duration: ms * 2.2, easing: "ease-out", fill: "forwards" },
+  ).finished.then(() => seal.remove(), () => seal.remove());
+  node.animate?.(
+    [{ boxShadow: "0 0 0 0 #f4d58d00" }, { boxShadow: "0 0 0 4px #f4d58d, 0 0 28px 6px #f4d58dcc", offset: 0.3 }, { boxShadow: "0 0 0 0 #f4d58d00" }],
+    { duration: ms * 2.2, easing: "ease-out" },
+  );
 }
 
 /**
