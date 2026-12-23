@@ -54,3 +54,10 @@ test("a single click never takes a card: the pointer lifts it first, whatever th
   const source = read("../../src/ui/v2/CardChoices.js");
   assert.match(source, /e\.detail \? clicked === entry : picked === entry/);
 });
+
+test("the board keeps its scroll when it is drawn again, and starts at the top of a new region", () => {
+  assert.match(read("../../src/ui/v2/RegionBoard.js"), /board\.dataset\.region = s\.region\.id;/);
+  const app = read("../../src/ui/v2/V2App.js");
+  assert.match(app, /oldBoard\?\.dataset\.region === s\.region\.id \? oldBoard\.scrollTop : 0/);
+  assert.match(app, /querySelector\("\.board"\)\.scrollTop = boardScroll/);
+});

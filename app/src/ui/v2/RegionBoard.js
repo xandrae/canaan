@@ -30,6 +30,7 @@ export function RegionBoard(
   const board = html(
     '<section class="board" aria-label="Plateau et objectifs"><div class="main-slot"></div><div class="secondary-grid"></div></section>',
   );
+  board.dataset.region = s.region.id;
   if (s.campaign) board.classList.add("campaign-board");
   board.ondragover = (e) => {
     const card = s.zones.hand.find((c) => c.id === onDragPreview());

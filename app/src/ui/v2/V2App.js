@@ -1071,6 +1071,9 @@ export class V2App {
       return;
     }
     const scroll = this.root.querySelector(".hand-cards")?.scrollLeft ?? 0;
+    // On a phone the board scrolls: choosing a card must not send it back to the top.
+    const oldBoard = this.root.querySelector(".board");
+    const boardScroll = oldBoard?.dataset.region === s.region.id ? oldBoard.scrollTop : 0;
     this.root.className = "screen-game";
     const shell = html(
       '<div class="game-shell v2-shell' + (s.campaign ? ' campaign-shell' : '') + '" data-resolving="' +
@@ -1189,6 +1192,7 @@ export class V2App {
     shell.querySelector("[data-target-keys]").textContent = this.controlHint();
     this.updateTargetingStatus(s);
     this.root.querySelector(".hand-cards").scrollLeft = scroll;
+    this.root.querySelector(".board").scrollTop = boardScroll;
     this.assignmentMotion?.sync();
     this.targetPreview ??= new TargetPreview(this.root);
     this.targetPreview.bind(s, this.session.engine, this.selected, this.busy);
