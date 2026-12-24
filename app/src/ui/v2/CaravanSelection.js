@@ -123,10 +123,11 @@ export function CaravanSelection({
   for (const b of levels) {
     b.onclick = () => choose(b);
     b.onkeydown = (e) => {
-      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-      if (!step) return;
+      // Up and Down leave the tabs without changing the difficulty; so do the ends of the row.
+      const next = levels[levels.indexOf(b) + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0)];
+      if (!next || next === b) return;
       e.preventDefault();
-      choose(levels[(levels.indexOf(b) + step + levels.length) % levels.length], true);
+      choose(next, true);
     };
   }
   el.querySelector("[data-depart]").onclick = () => {

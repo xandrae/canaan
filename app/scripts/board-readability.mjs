@@ -10,7 +10,7 @@ import { playToEnd } from "./lib/playthrough.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const arg = (name) => { const i = process.argv.indexOf("--" + name); return i < 0 ? null : process.argv[i + 1]; };
-const sizes = (arg("sizes") ?? "360x740,820x1180,1366x768,1920x1080,3440x1440").split(",").map((t) => t.split("x").map(Number));
+const sizes = (arg("sizes") ?? "360x740,740x360,820x1180,1366x640,1366x768,1920x1080,3440x1440").split(",").map((t) => t.split("x").map(Number));
 const shots = arg("shots");
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
@@ -74,6 +74,11 @@ function inspectBoard() {
         if (w > 1.5 && h > 1.5) problems.push(`${name} : ${a.text} sur ${b.text} (${Math.round(w)}×${Math.round(h)})`);
       }
     }
+  }
+  // The hand, the reserves and the end of the turn never leave the window: the page does not scroll.
+  for (const name of [".end-turn", ".journal-open", ".hand-slot", ".v2-resources-values"]) {
+    const r = document.querySelector(name).getBoundingClientRect();
+    if (r.width < 1 || r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) problems.push(`${name} hors de la fenêtre`);
   }
   return { problems: [...new Set(problems)], tiny: Object.fromEntries(Object.entries(tiny).map(([k, v]) => [k, [...v]])) };
 }

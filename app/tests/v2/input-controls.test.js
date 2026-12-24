@@ -138,3 +138,18 @@ test("la navigation spatiale choisit le voisin le plus naturel", () => {
   assert.equal(pickInDirection(here.rect, [wide, aside], "down"), wide);
   assert.equal(nearestTo({ x: 600, y: 110 }, list), farRight);
 });
+
+test("bas quitte une rangée au lieu de glisser sur le bouton d’à côté", () => {
+  const box = (left, top, w, h) => ({ rect: { left, top, right: left + w, bottom: top + h } });
+  // The seed field beside the difficulty tabs, a few pixels higher; the departure button is far below.
+  const field = box(690, 658, 480, 33), tab = box(515, 666, 160, 37), depart = box(940, 860, 220, 50);
+  assert.equal(pickInDirection(field.rect, [tab, depart], "down"), depart);
+  assert.equal(pickInDirection(field.rect, [tab, depart], "left"), tab);
+});
+
+test("un bouton posé dans le bas d’un lieu s’atteint depuis ce lieu, et en revient", () => {
+  const place = { rect: { left: 930, top: 250, right: 1170, bottom: 720 } };
+  const pay = { rect: { left: 1100, top: 690, right: 1155, bottom: 710 } };
+  assert.equal(pickInDirection(place.rect, [pay], "down"), pay);
+  assert.equal(pickInDirection(pay.rect, [place], "up"), place);
+});

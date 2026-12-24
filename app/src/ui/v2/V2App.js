@@ -730,9 +730,9 @@ export class V2App {
     const el = html(
       "<section><h2>" +
         esc(title) +
-        '</h2><ul class="v2-detail-list">' +
+        '</h2><div class="v2-detail-body" tabindex="0" role="region" aria-label="' + esc(title) + '"><ul class="v2-detail-list">' +
         lines.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>" + extra +
-        "</section>",
+        "</div></section>",
     );
     const art = illustrationUrl(artKey);
     if (art) el.querySelector('h2').after(html(`<img class="detail-illustration" src="${art}" alt="" width="360" height="160">`));
@@ -1078,12 +1078,12 @@ export class V2App {
     const shell = html(
       '<div class="game-shell v2-shell' + (s.campaign ? ' campaign-shell' : '') + '" data-resolving="' +
         this.busy +
-        '"><header class="game-header"><div class="wordmark">CANAAN<small>LE BRONZE ET LE SEL</small></div><div class="v2-region-heading">' +
+        '"><header class="game-header"><div class="wordmark">CANAAN<small>LE BRONZE ET LE SEL</small></div><h1 class="v2-region-heading">' +
         esc(regionName(s.region)) +
         " <small>" +
         getCaravan(this.banner).name +
         (nextPressure(s) ? " · événement T" + nextPressure(s).turn : "") +
-        '</small></div><div class="header-status">Tour ' +
+        '</small></h1><div class="header-status">Tour ' +
         s.turn +
         '</div><nav><button class="quiet-button header-route" data-route>' + routeProgress(s) + '</button><button class="quiet-button header-menu" data-settings aria-label="Menu : règles, options, quitter">Menu</button></nav></header><main class="game-layout"><div class="board-slot"></div><div class="hand-slot"><div class="targeting-status" hidden><span role="status"></span><button type="button" class="quiet-button">Annuler</button></div></div><div class="resources-slot"></div></main><footer class="game-footer"><span data-target-keys></span><span>' +
         esc(DIFFICULTIES[this.session.options.difficulty].label) +

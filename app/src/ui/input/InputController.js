@@ -7,11 +7,14 @@ import { GamepadReader } from "./Gamepad.js";
 import { pickInDirection, nearestTo } from "./spatial.js";
 
 const FOCUSABLE = 'button, a[href], input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_CONTROL = 'button, a, input, select, textarea, summary, [role="button"]';
 /** Small badges reachable with Tab or the pointer; the cursor skips them to stay readable. */
 const SKIPPED = ".reward-icon, .objective-threat-icon, .v2-objective-info, .token-drag-ghost, .token-tooltip *";
 /** Each objective is one stop for the cursor; its focus goes to the useful button. */
 const UNIT = ".objective";
 const UNIT_PRIMARY = [".objective-target:not(:disabled)", ".objective-name-details", "button:not(:disabled)"];
+/** A second action of a place (the altar's offering): one step down from its own place, never on the way elsewhere. */
+const UNIT_SECOND = "[data-pay]:not(:disabled)";
 /** Zones cycled by the zone actions on the board, in order. */
 const ZONES = [".hand-slot", ".board-slot", ".resources-slot", ".game-header"];
 /** Buttons that mean "back" on menu-like screens. */
@@ -21,7 +24,8 @@ const FLOATING = ".tutorial-bubble:not([hidden]) button:not([hidden])";
 /** Buttons a zone jump must not land on by default. */
 const RISKY = ".end-turn, [data-menu]";
 const TEXT_INPUT = 'input:not([type]), input[type="text"], input[type="search"], input[type="number"], textarea';
-const NATIVE_ACTIVATION = 'button, a[href], summary, input[type="checkbox"], input[type="radio"], input[type="button"], input[type="submit"]';
+/** What Enter already presses in a browser. Boxes and round choices are not: Enter leaves them as they are. */
+const NATIVE_ACTIVATION = 'button, a[href], summary, input[type="button"], input[type="submit"]';
 
 const DIRECTION_BUTTONS = { 12: "up", 13: "down", 14: "left", 15: "right" };
 
@@ -32,6 +36,14 @@ function visible(el) {
   if (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true })) return false;
   const r = el.getBoundingClientRect();
   return r.width >= 6 && r.height >= 6;
+}
+
+/** True when this box can still scroll that way. */
+function scrollRoom(el, direction) {
+  if (direction !== "up" && direction !== "down") return false;
+  const room = direction === "down" ? el.scrollHeight - el.clientHeight - el.scrollTop : el.scrollTop;
+  if (room < 2) return false;
+  return el === document.scrollingElement || /auto|scroll/.test(getComputedStyle(el).overflowY);
 }
 
 export class InputController {
@@ -102,12 +114,20 @@ export class InputController {
     if (event.canaanSynthetic || this.capturing) return;
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     if (["Shift", "Control", "Alt", "Meta", "CapsLock", "Tab"].includes(event.key)) { if (event.key === "Tab") this.setMode("keyboard"); return; }
-    const action = actionForKey(controls.bindings, event.code);
+    let action = actionForKey(controls.bindings, event.code);
     if (!action) return;
     this.setMode("keyboard");
+    // The focused group already took this key (tabs, portraits, maps): moving again would skip one.
+    if (event.defaultPrevented && action !== "cancel") {
+      if (action === "confirm" && event.target instanceof Element && event.target !== document.body) this.noteActivation(event.target);
+      return;
+    }
+    // Without a turn to end (menus, choices), Space presses the focused button as everywhere else.
+    if (action === "endTurn" && event.code === "Space" && !this.endTurnButton()) action = "confirm";
     const target = event.target instanceof Element ? event.target : null;
     const typing = target?.matches(TEXT_INPUT);
-    if (typing && !["up", "down", "cancel", "confirm"].includes(action)) return;
+    if (typing && event.code === "Space") return;
+    if (typing && !["up", "down", "cancel", "confirm"].includes(action) && !this.leavesField(target, event.code)) return;
     if (typing && action === "cancel" && event.code !== "Escape") return; // Backspace deletes text
     if (event.repeat && !["up", "down", "left", "right"].includes(action)) return;
 
@@ -165,6 +185,8 @@ export class InputController {
       if (!primary) continue;
       units.add(unit);
       list.push({ el: primary, unit, rect: unit.getBoundingClientRect() });
+      const second = unit.querySelector(UNIT_SECOND);
+      if (second && visible(second)) list.push({ el: second, unit: null, inside: unit, rect: second.getBoundingClientRect() });
     }
     for (const el of scope.querySelectorAll(FOCUSABLE)) {
       if (el.closest(UNIT) && units.has(el.closest(UNIT))) continue;
@@ -174,10 +196,15 @@ export class InputController {
     // Floating help outside the game root (the first-turn guide) belongs to the board.
     if (scope === this.root)
       for (const el of document.querySelectorAll(FLOATING)) if (visible(el)) list.push({ el, unit: null, rect: el.getBoundingClientRect() });
-    return list;
+    // A scrolling frame around buttons (the maps) is not a stop: it would stand between them.
+    return list.filter((c) => c.unit || c.el.matches(FOCUSABLE_CONTROL) || !list.some((o) => o !== c && c.el.contains(o.el)));
   }
   isNavigable(el) {
     return this.candidates().some((c) => c.el === el || c.unit?.contains(el));
+  }
+  /** Where the cursor may go from here: everything, minus the second actions of the other places. */
+  around(here, list = this.candidates()) {
+    return list.filter((c) => c !== here && (!c.inside || c.inside === here?.unit));
   }
   current(list = this.candidates()) {
     const active = document.activeElement;
@@ -197,14 +224,28 @@ export class InputController {
     if (!here) {
       // A screen may focus its title: move from there rather than jumping elsewhere.
       const from = el && el !== document.body && this.scope().contains(el) ? el.getBoundingClientRect() : null;
-      const next = from && pickInDirection(from, list, direction);
+      const next = from && pickInDirection(from, this.around(null, list), direction);
       if (next) this.focus(next);
-      else this.focusDefault(list);
+      else if (!from || !this.scrollText(el, direction)) this.focusDefault(list);
       return;
     }
-    const next = pickInDirection(here.rect, list.filter((c) => c !== here), direction);
+    if (scrollRoom(here.el, direction) && !here.unit) { this.scrollText(here.el, direction); return; }
+    const next = pickInDirection(here.rect, this.around(here, list), direction);
     if (next) this.focus(next);
-    else if (source === "gamepad") this.bump(here);
+    else if (!this.scrollText(here.el, direction) && source === "gamepad") this.bump(here);
+  }
+  /** Nothing further to press that way: read on. Scrolls the text around the cursor (sheet, rules, journal, page). */
+  scrollText(el, direction) {
+    if (direction !== "up" && direction !== "down") return false;
+    const scope = this.scope();
+    const around = [];
+    for (let p = el; p && p !== document.documentElement; p = p.parentElement) around.push(p);
+    const inside = scope === this.root ? [document.scrollingElement] : [...scope.querySelectorAll("*")];
+    const box = [...around, ...inside].find((p) => p && scrollRoom(p, direction));
+    if (!box) return false;
+    const step = Math.max(60, box.clientHeight * 0.3) * (direction === "down" ? 1 : -1);
+    box.scrollBy({ top: step, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    return true;
   }
   adjust(el, step) {
     if (el.matches("select")) {
@@ -314,8 +355,9 @@ export class InputController {
     if (document.querySelector("dialog[open]")) return;
     const zones = ZONES.map((s) => this.root.querySelector(s)).filter(Boolean);
     if (!zones.length) return;
-    const list = this.candidates();
-    const here = this.current(list);
+    const all = this.candidates();
+    const here = this.current(all);
+    const list = this.around(null, all);
     const index = here ? zones.findIndex((z) => z.contains(here.el)) : -1;
     for (let i = 1; i <= zones.length; i++) {
       const zone = zones[(index + step * i + zones.length * 4) % zones.length];
@@ -334,10 +376,19 @@ export class InputController {
   }
 
   /** The big "Fin du tour" button, when it is on screen and nothing else is asked. */
+  endTurnButton() {
+    if (document.querySelector("dialog[open]")) return null;
+    return this.root.querySelector(".end-turn");
+  }
   endTurn() {
-    if (document.querySelector("dialog[open]")) return;
-    const button = [...this.root.querySelectorAll(".end-turn")].find(visible);
-    if (button && !button.disabled) button.click();
+    const button = this.endTurnButton();
+    if (button && visible(button)) button.click();
+  }
+  /** In a text field, an arrow at the end of the text goes on to the next button. */
+  leavesField(field, code) {
+    const at = field.selectionStart;
+    if (at === null || at !== field.selectionEnd) return false;
+    return (code === "ArrowLeft" && at === 0) || (code === "ArrowRight" && at === field.value.length);
   }
 
   menu() {
@@ -366,6 +417,7 @@ export class InputController {
     el.animate?.([{ transform: "translateX(0)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" }], { duration: 120 });
   }
   focusDefault(list = this.candidates()) {
+    list = this.around(null, list);
     if (!list.length) return;
     const scope = this.scope();
     const preferred =
@@ -428,7 +480,7 @@ export class InputController {
     // Another screen: start from its main action, not from where the last one was pressed.
     if (this.screenKey() !== this.focusedScreen) { this.focusDefault(list); return; }
     if (this.lastRect) {
-      const near = nearestTo({ x: (this.lastRect.left + this.lastRect.right) / 2, y: (this.lastRect.top + this.lastRect.bottom) / 2 }, list);
+      const near = nearestTo({ x: (this.lastRect.left + this.lastRect.right) / 2, y: (this.lastRect.top + this.lastRect.bottom) / 2 }, this.around(null, list));
       if (near) { this.focus(near); return; }
     }
     this.focusDefault(list);
@@ -439,7 +491,7 @@ export class InputController {
   /** The cursor frame sits on the unit (whole objective) or on the focused button. */
   paintRing() {
     const active = document.activeElement;
-    const target = controls.mode === "mouse" || !active || active === document.body ? null : active.closest(UNIT) ?? active;
+    const target = controls.mode === "mouse" || !active || active === document.body ? null : active.matches(UNIT_SECOND) ? active : active.closest(UNIT) ?? active;
     if (this.ring === target) return;
     this.ring?.classList.remove("nav-focus");
     this.ring = target;

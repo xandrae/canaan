@@ -148,13 +148,17 @@ h1, h2 { font-weight: 500; text-wrap: balance; }
   max-height: calc(100dvh - 120px);
 }
 .game-dialog:has(.v2-detail-list) :is(h2, .primary-button, .detail-illustration) { flex-shrink: 0; }
-.game-dialog:has(.v2-detail-list) .v2-detail-list {
-  flex: 1 1 auto;
+/* The text and the legend of the signs scroll together, under the title. */
+.game-dialog .v2-detail-body {
+  flex: 0 1 auto;
   min-height: 0;
-  max-height: min(50dvh, 440px);
-  margin-bottom: 12px;
+  padding-right: 10px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a58249 transparent;
 }
+.game-dialog .v2-detail-body .v2-detail-list { max-height: none; margin-bottom: 12px; overflow: visible; }
 .game-dialog:has(.v2-detail-list) .primary-button { align-self: flex-start; }
 .game-dialog .v2-detail-list li { font-size: 14px; }
 .domain-value b,

@@ -90,7 +90,8 @@ export function RegionHand(
       card.onkeydown = (e) => {
         if (
           state.phase === "playing" &&
-          ["Enter", " "].includes(e.key) &&
+          // Space ends the turn: it must not spend the power that happens to be focused.
+          e.key === "Enter" &&
           !e.repeat
         ) {
           e.preventDefault();

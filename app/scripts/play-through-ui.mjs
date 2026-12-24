@@ -1,5 +1,9 @@
 // Plays a whole game in Chromium, by real clicks only, from the title to the end screen.
 //   node scripts/play-through-ui.mjs [--mode journey|campaign] [--size 1366x768] [--shots folder]
+//     [--input mouse|keyboard|gamepad] [--regions 1]
+// --input: every move goes through the cursor (arrows, or a simulated pad) and its Valider action;
+// the check also fails when the cursor is lost after a screen or cannot reach a button.
+// --regions: stops after that many regions or chapters, for a shorter check.
 // A second session, here in Node, decides the moves; at the end both journals must be the same.
 // Needs Playwright. Fails on any page error, refused move or screen that no longer answers.
 import assert from "node:assert/strict";
@@ -7,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { serve } from "./lib/serve-for-checks.mjs";
+import { createCursor } from "./lib/cursor-driver.mjs";
 import { nextCommand } from "./lib/playthrough.mjs";
 import { JourneySession } from "../src/application/v2/JourneySession.js";
 import { CampaignSession } from "../src/application/v2/CampaignSession.js";
@@ -22,6 +27,8 @@ const mode = arg("mode", "journey");
 const [width, height] = arg("size", "1366x768").split("x").map(Number);
 const shots = arg("shots");
 if (shots) fs.mkdirSync(shots, { recursive: true });
+const input = arg("input", "mouse");
+const regions = Number(arg("regions", 99));
 const KEY = `canaan.v2.${mode}-save`;
 const options = { seed: 42, difficulty: "hard", banner: "builders", ...(mode === "campaign" ? { heroId: "elem" } : {}) };
 const mirror = mode === "campaign" ? new CampaignSession(options) : new JourneySession(options);
@@ -31,12 +38,13 @@ const browser = await chromium.launch();
 const started = Date.now(), problems = [];
 let step = 0;
 const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 700, reducedMotion: "reduce" });
-page.setDefaultTimeout(15000);
+page.setDefaultTimeout(Number(arg("timeout", 15000)));
 page.on("pageerror", (e) => problems.push("erreur de page : " + e.message));
 page.on("console", (m) => m.type() === "error" && problems.push("console : " + m.text()));
 page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
 
-const click = (selector) => page.locator(selector).first().click();
+const cursor = input === "mouse" ? null : createCursor(page, input);
+const click = (selector) => cursor ? cursor.activate(selector) : page.locator(selector).first().click();
 const id = (name) => `[id="${name}"]`;
 /** Sends to the mirror the decisions that one screen of the game gives in a row. */
 function sendRow(ids, sameKind) {
@@ -77,22 +85,33 @@ async function play(s, command) {
   switch (command.type) {
     case "ASSIGN":
     case "PLAY_POWER":
-      if (isGlobalPower(findCard(s, command.cardId).card)) await page.locator(id("v2-card-" + command.cardId)).dblclick();
+      if (isGlobalPower(findCard(s, command.cardId).card) && !cursor) await page.locator(id("v2-card-" + command.cardId)).dblclick();
       else {
         await click(id("v2-card-" + command.cardId));
-        // The whole place takes the card: aim near its edge, not at the centre.
-        await page.locator(id("objective-" + command.objectiveId) + " .objective-target").click({ position: { x: 14, y: 40 } });
+        if (isGlobalPower(findCard(s, command.cardId).card)) break;
+        if (cursor) { await click(id("objective-" + command.objectiveId) + " .objective-target"); break; }
+        // The whole place takes the card: aim near its edge, not at the centre, below its name if needed.
+        const target = page.locator(id("objective-" + command.objectiveId) + " .objective-target");
+        await target.scrollIntoViewIfNeeded();
+        const y = await target.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return [40, 60, 80, 100].find((y) => document.elementFromPoint(r.left + 14, r.top + y) === el) ?? 40;
+        });
+        await target.click({ position: { x: 14, y } });
       }
       break;
     case "PAY_OBJECTIVE": await click(id("objective-" + command.objectiveId) + " [data-pay]"); break;
-    case "END_TURN": await click(".end-turn"); break;
+    case "END_TURN": await (cursor ? cursor.press("endTurn") : click(".end-turn")); break;
     case "CHOOSE_DECISION": {
       const option = s.decision.options.find((o) => o.id === command.optionId), card = choiceCard(s, option);
       const tactical = s.decision.options.some((o) => o.approach || o.domain || o.objectivePreview);
       if (card && !tactical) {
         // A promotion offers the same member twice: the place in the fan tells which gain is taken.
         const rank = s.decision.options.filter((o) => choiceCard(s, o)).indexOf(option);
-        await page.locator("dialog .draft-fan > button").nth(rank).click();
+        const seat = page.locator("dialog[open] .draft-fan > button").nth(rank);
+        await seat.waitFor();
+        if (cursor) { await click(`dialog[open] .draft-fan > button:nth-of-type(${rank + 1})`); break; }
+        await seat.click();
         if (await page.locator(".draft-take").isEnabled().catch(() => false)) await click(".draft-take");
       } else await click(`dialog [data-option="${option.id}"]`);
       break;
@@ -127,11 +146,12 @@ async function settle() {
     const shell = document.querySelector(".v2-shell");
     return !shell || shell.dataset.resolving === "false";
   }, null, { timeout: 40000 });
+  if (cursor) problems.push(...await cursor.check());
   const notice = await page.locator(".v2-notice").allTextContents();
   if (notice.length) problems.push("avis : " + notice.join(" "));
 }
 
-let region = "";
+let region = "", reached = 0, stopped = false;
 try {
   await page.addInitScript(() => localStorage.setItem("canaan.animation-speed", "4"));
   await page.goto(server.url + "/?engine=v2");
@@ -144,9 +164,10 @@ try {
     await settle();
     const s = mirror.getState();
     const guide = page.locator(".tutorial-skip"), briefing = page.locator(".campaign-briefing footer button");
-    if (await briefing.isVisible()) { await briefing.click(); await briefing.waitFor({ state: "hidden" }); }
-    if (s.phase === "playing" && await guide.isVisible()) await guide.click();
+    if (await briefing.isVisible()) { await (cursor ? cursor.activate(".campaign-briefing footer button") : briefing.click()); await briefing.waitFor({ state: "hidden" }); }
+    if (s.phase === "playing" && await guide.isVisible()) await (cursor ? cursor.activate(".tutorial-skip") : guide.click());
     if (s.region.id !== region) {
+      if (++reached > regions) { stopped = true; break; }
       region = s.region.id;
       console.log(`${mode} ${width}×${height} · ${region} · coup ${step} · ${Math.round((Date.now() - started) / 1000)} s`);
       if (shots) await page.screenshot({ path: path.join(shots, `${mode}-${width}-${region}.png`) });
@@ -156,7 +177,8 @@ try {
     await play(s, command);
     if (problems.length) break;
   }
-  if (!problems.length) {
+  if (stopped && !problems.length) console.log(`${mode} ${width}×${height} · ${input} · ${regions} région(s) jouée(s), arrêt demandé · ${step} coups`);
+  else if (!problems.length) {
     const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), KEY);
     assert.deepEqual(saved.options, mirror.exportSave().options);
     await page.locator("main h1").first().waitFor();

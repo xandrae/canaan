@@ -6,7 +6,7 @@ import { controls } from "../src/ui/input/controls.js";
 import { GamepadReader } from "../src/ui/input/Gamepad.js";
 import { ControlsPanel } from "../src/ui/input/ControlsPanel.js";
 import { TUTORIAL_KEY } from "../src/ui/tutorial/steps.js";
-import { PROFILES, describeSave, clearProfile, exportText, readExport, storeImport } from "../src/ui/v2/saveSlots.js";
+import { PROFILES, describeSave, clearProfile, listArchives, archiveText, clearArchives, exportText, readExport, storeImport } from "../src/ui/v2/saveSlots.js";
 
 const AUDIO_KEY = "canaan.audio.v1"; // shared with src/infrastructure/preferences.js
 const LAUNCHER_KEY = "canaan.launcher.v1";
@@ -228,11 +228,11 @@ function profilesMenu(focus = 0) {
       const lines = ["campaign", "journey"].map((m) => [m, describeSave(p, m)]).filter(([, d]) => d.status !== "empty");
       return {
         label: `Profil ${p}`,
-        hint: lines.length ? "" : "Libre : commencez une campagne ou un voyage.",
+        hint: lines.length ? "" : listArchives(p).length ? "Libre, avec d’anciennes sauvegardes conservées." : "Libre : commencez une campagne ou un voyage.",
         save: lines.map(([m, d]) => `${MODES[m].name} : ${d.text}`).join("\n"),
         run: () => { sound("unlock", 0.5); profileMenu(p); },
         // Deleting is chosen where the profile is chosen, then confirmed on its own screen.
-        side: lines.length ? { label: "Supprimer", run: () => { sound("cancel", 0.5); deleteMenu(p); } } : undefined,
+        side: lines.length || listArchives(p).length ? { label: "Supprimer", run: () => { sound("cancel", 0.5); deleteMenu(p); } } : undefined,
       };
     }),
     back(),
@@ -251,6 +251,8 @@ function profileMenu(profile, focus = 0) {
     },
   }));
   entries.push({ label: "Importer une sauvegarde", hint: "Un fichier exporté depuis Canaan.", run: () => pickImport(profile) });
+  const old = listArchives(profile).length;
+  if (old) entries.push({ label: `Anciennes sauvegardes (${old})`, hint: "D’anciennes versions des règles : conservées, à exporter ou à effacer.", run: () => archivesMenu(profile) });
   entries.push(back());
   showMenu(`Profil ${profile}`, entries, () => profilesMenu(profile - 1), focus);
 }
@@ -272,22 +274,44 @@ function replaceMenu(profile, mode) {
     back("Annuler"),
   ], () => modeMenu(profile, mode, describeSave(profile, mode)), 1);
 }
+/** Games of older rules: this version cannot play them, but they can be taken out or erased. */
+function archivesMenu(profile, focus = 0) {
+  const list = listArchives(profile);
+  showMenu(`Profil ${profile} · anciennes sauvegardes`, [
+    ...list.map((a, i) => ({
+      label: `Exporter : ${MODES[a.mode].name}`, hint: `Règles ${a.rules}. Se rejoue seulement avec la version du jeu qui l’a créée.`,
+      run: () => { saveFile(archiveText(a), `canaan-${a.mode === "campaign" ? "campagne" : "voyage"}-profil-${profile}-${a.rules}.json`); select(i, { silent: true }); },
+    })),
+    { label: "Effacer les anciennes sauvegardes", danger: true, run: () => clearArchivesMenu(profile, list.length) },
+    back(),
+  ], () => profileMenu(profile, 3), focus);
+}
+function clearArchivesMenu(profile, count) {
+  showMenu(`Profil ${profile} · effacer les anciennes sauvegardes`, [
+    { label: "Effacer définitivement", hint: `${count} ancienne${count > 1 ? "s" : ""} sauvegarde${count > 1 ? "s" : ""}. Les parties en cours ne changent pas.`, danger: true,
+      run: () => { clearArchives(profile); sound("cancel", 0.7); announce("Anciennes sauvegardes effacées."); profileMenu(profile); } },
+    back("Annuler"),
+  ], () => archivesMenu(profile), 1);
+}
 function deleteMenu(profile) {
+  const old = listArchives(profile).length;
   showMenu(`Profil ${profile} · supprimer`, [
-    { label: "Supprimer définitivement", hint: "Sa campagne et son voyage seront effacés. Les autres profils ne changent pas.", danger: true,
+    { label: "Supprimer définitivement", hint: "Sa campagne et son voyage seront effacés" + (old ? `, ainsi que ses anciennes sauvegardes (${old})` : "") + ". Les autres profils ne changent pas.", danger: true,
       run: () => { clearProfile(profile); sound("cancel", 0.7); announce(`Profil ${profile} supprimé.`); profilesMenu(profile - 1); } },
     back("Annuler"),
   ], () => profilesMenu(profile - 1), 1);
 }
 /** Writes the save to a file, as it is stored. */
 function exportSave(profile, mode) {
-  const text = exportText(profile, mode);
+  saveFile(exportText(profile, mode), `canaan-${mode === "campaign" ? "campagne" : "voyage"}-profil-${profile}.json`);
+}
+function saveFile(text, name) {
   if (!text) return;
   sound("unlock", 0.5);
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = `canaan-${mode === "campaign" ? "campagne" : "voyage"}-profil-${profile}.json`;
+  link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   announce("Sauvegarde exportée.");
@@ -643,7 +667,12 @@ addEventListener("keydown", (e) => {
   controls.setMode("keyboard");
   // Native keys keep their meaning on the focused control (Space ticks a box, arrows move a slider).
   const native = e.target.closest?.("button, input, select");
-  if (action === "confirm" && (e.code === "Enter" || e.code === "Space") && native) return;
+  if (e.code === "Space" && native && ["confirm", "endTurn"].includes(action)) return;
+  if (action === "confirm" && e.code === "Enter" && native) {
+    // Browsers leave a box as it is on Enter; here Enter validates everywhere.
+    if (native.matches('input[type="checkbox"]')) { e.preventDefault(); native.click(); }
+    return;
+  }
   // Arrows keep their meaning on sliders and lists; on the tabs they change tab.
   if (openPanel && (action === "left" || action === "right") && (native?.matches("input, select") || !native)) return;
   if (action === "cancel" && !openPanel && !menuBack) return;

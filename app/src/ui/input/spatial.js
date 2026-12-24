@@ -20,6 +20,7 @@ export function pickInDirection(from, candidates, direction) {
     const b = center(r);
     const along = horizontal ? (b.x - a.x) * sign : (b.y - a.y) * sign;
     if (along <= 1) continue;
+    if (isBeside(from, r, horizontal)) continue;
     // Gap between facing edges (0 when they overlap along the movement axis).
     const gap = Math.max(0, horizontal
       ? (sign > 0 ? r.left - from.right : from.left - r.right)
@@ -33,6 +34,17 @@ export function pickInDirection(from, candidates, direction) {
     if (score < bestScore) { bestScore = score; best = candidate; }
   }
   return best;
+}
+
+/**
+ * Two buttons of the same row are beside each other, even when one is centred a few pixels lower:
+ * Down must leave the row, and Right must leave the column.
+ */
+function isBeside(from, r, horizontal) {
+  const [start, end, sideStart, sideEnd] = horizontal ? ["left", "right", "top", "bottom"] : ["top", "bottom", "left", "right"];
+  const shared = Math.min(from[end], r[end]) - Math.max(from[start], r[start]);
+  const apart = from[sideEnd] <= r[sideStart] || r[sideEnd] <= from[sideStart];
+  return apart && shared > Math.min(from[end] - from[start], r[end] - r[start]) / 2;
 }
 
 /** The candidate closest to a point, for restoring focus after a screen redraw. */

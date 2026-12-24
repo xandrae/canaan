@@ -26,7 +26,8 @@
 .story-unfurl > * {animation:story-ink-appear 400ms ease-out 900ms both;}
 @keyframes story-paper-open {from {transform:scaleX(.035);}to {transform:scaleX(1);}}
 @keyframes story-ink-appear {from {opacity:0;}to {opacity:1;}}
-@media(max-width:620px) {.journey-story {padding:22px;}}
+/* The torn edges of the parchment grow with its height: keep the first and last lines inside. */
+@media(max-width:620px) {.journey-story {padding:48px 30px 52px;}}
 @media(prefers-reduced-motion:reduce) {
   .story-unfurl > *,.story-unfurl::before {animation:none;}
 }

@@ -96,8 +96,35 @@ export function storeImport(profile, { mode, save }, storage = globalThis.localS
   return new Store(() => storage, saveKey(profile, mode)).write(save);
 }
 
-/** Removes a profile's two saves (archives of older rule versions are kept). */
+/**
+ * Saves of older rules, set aside by RegionSaveStore when a new game took their place.
+ * @returns {{ key: string, mode: "journey"|"campaign", rules: string }[]}
+ */
+export function listArchives(profile, storage = globalThis.localStorage) {
+  const found = [];
+  try {
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      for (const mode of Object.keys(BASE)) {
+        const prefix = saveKey(profile, mode) + ".archive.";
+        if (key.startsWith(prefix)) found.push({ key, mode, rules: key.slice(prefix.length) });
+      }
+    }
+  } catch { return []; }
+  return found.sort((a, b) => a.key.localeCompare(b.key));
+}
+export function archiveText(archive, storage = globalThis.localStorage) {
+  try { return storage.getItem(archive.key); } catch { return null; }
+}
+export function clearArchives(profile, storage = globalThis.localStorage) {
+  for (const { key } of listArchives(profile, storage)) {
+    try { storage.removeItem(key); } catch { /* nothing to remove */ }
+  }
+}
+
+/** Removes everything a profile holds: its two saves and its archives. The screen asks first. */
 export function clearProfile(profile, storage = globalThis.localStorage) {
+  clearArchives(profile, storage);
   for (const mode of Object.keys(BASE)) {
     try { storage.removeItem(saveKey(profile, mode)); } catch { /* nothing to remove */ }
   }
