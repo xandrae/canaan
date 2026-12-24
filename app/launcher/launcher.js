@@ -643,7 +643,12 @@ addEventListener("keydown", (e) => {
   controls.setMode("keyboard");
   // Native keys keep their meaning on the focused control (Space ticks a box, arrows move a slider).
   const native = e.target.closest?.("button, input, select");
-  if (action === "confirm" && (e.code === "Enter" || e.code === "Space") && native) return;
+  if (e.code === "Space" && native && ["confirm", "endTurn"].includes(action)) return;
+  if (action === "confirm" && e.code === "Enter" && native) {
+    // Browsers leave a box as it is on Enter; here Enter validates everywhere.
+    if (native.matches('input[type="checkbox"]')) { e.preventDefault(); native.click(); }
+    return;
+  }
   // Arrows keep their meaning on sliders and lists; on the tabs they change tab.
   if (openPanel && (action === "left" || action === "right") && (native?.matches("input, select") || !native)) return;
   if (action === "cancel" && !openPanel && !menuBack) return;
