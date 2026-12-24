@@ -44,7 +44,7 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 
 - [x] Rien de ce qu’il faut lire ne se recouvre sur le plateau, en voyage et en campagne, à 360 × 740, 820 × 1180, 1366 × 768, 1920 × 1080 et 3440 × 1440, dans les 12 chapitres et les 7 régions (`node scripts/board-readability.mjs`, 285 plateaux mesurés, 0 défaut).
 - [ ] Sur téléphone, aucun texte utile au choix sous 11 px ; boutons d’au moins 24 × 24 px.
-- [ ] Une partie complète de voyage et une de campagne jouées par l’interface, de l’accueil à l’écran de fin, sans erreur, à la souris ; un chapitre entier au clavier et un à la manette simulée.
+- [x] Une partie complète de voyage et une de campagne jouées par l’interface, de l’accueil à l’écran de fin, sans erreur, à la souris ; un chapitre entier au clavier et un à la manette simulée (`node scripts/play-through-ui.mjs --input keyboard` ou `gamepad`).
 - [ ] Avec une carte choisie, au moins 70 % de chaque lieu l’accepte ; aucun choix définitif pris par un seul clic accidentel.
 - [ ] axe-core : aucune alerte sérieuse, hors contrastes sur image vérifiés à l’œil.
 - [ ] Sauvegardes : export, import, reprise et refus propre d’un fichier abîmé ou d’une autre version ; anciennes archives visibles.
@@ -62,14 +62,16 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 
 ### Priorité 2
 
-- [ ] Clavier et manette : chapitre complet, retour du focus après chaque fenêtre (seul l’éventail de cartes a été rejoué au clavier).
-- [ ] Rendre visibles les archives d’anciennes règles et les effacer avec le profil, après confirmation.
-- [ ] Petits boutons sur téléphone : « i » des lieux (16 px), journal (19 px), piles (20 px).
-- [ ] Titre principal (`h1`) absent du plateau pour les lecteurs d’écran.
+- [x] Clavier et manette : parties complètes et retour du curseur après chaque fenêtre (`node scripts/windows-by-cursor.mjs`). Huit blocages corrigés, dont le choix de la caravane, l’offrande à l’autel et une route sur téléphone.
+- [x] Règles en jeu : le texte était réduit à une hauteur nulle, seule la légende apparaissait, sans défiler. Même cause pour la fin de la fiche Trajet en campagne.
+- [x] Rendre visibles les archives d’anciennes règles et les effacer avec le profil, après confirmation.
+- [x] Petits boutons sur téléphone : « i » des lieux et piles répondent sur 24 px au moins.
+- [ ] Petits boutons sur téléphone, suite : sceaux de gain et de danger (35 × 21 px) et journal (21 px de haut) ; les lieux n’ont pas la place, il faut revoir leur disposition.
+- [x] Titre principal (`h1`) absent du plateau pour les lecteurs d’écran.
 - [ ] Halte, choix de route et fin de campagne : fond beige collé à gauche sur écran très large sans le lanceur.
-- [ ] Téléphone tenu en largeur (740 × 360) : vérifier plateau et choix.
+- [ ] Téléphone tenu en largeur (740 × 360) : le plateau s’ouvre, mais la colonne de droite (vivres, piles, journal) perd son fond et se lit mal ; choix à vérifier.
 
-- [ ] Écran de fin du voyage sur téléphone : le titre et la dernière ligne du récit touchent le bord déchiré du parchemin.
+- [x] Écran de fin du voyage sur téléphone : le titre et la dernière ligne du récit touchent le bord déchiré du parchemin.
 - [ ] Appliquer la même mesure de lisibilité aux écrans hors plateau (halte, choix de route, fenêtres de choix, bilan).
 
 ### Priorité 3
@@ -85,6 +87,10 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 
 - 23 décembre, second passage : à 1366 × 768, l’illustration d’un lieu est retirée quand il n’en resterait qu’une bande de moins de 24 px ; le sceau « ✓ » du lieu accompli est alors posé sur le parchemin.
 - 23 décembre, second passage : sur tablette, le portrait de l’antagoniste est réduit pour laisser son nom et ses conditions tenir.
+- 24 décembre : au clavier, Espace termine le tour sur le plateau, et presse le bouton choisi partout ailleurs (menus, fenêtres, accueil).
+- 24 décembre : la difficulté ne change qu’avec gauche et droite ; haut et bas quittent la rangée.
+- 24 décembre : l’offrande de l’autel s’atteint seulement en descendant depuis son lieu, pour ne pas la payer par accident.
+- 24 décembre : supprimer un profil efface aussi ses anciennes sauvegardes ; l’écran de confirmation en donne le nombre, et elles peuvent être exportées avant.
 
 ### Questions pour l’utilisateur
 

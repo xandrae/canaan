@@ -1,3 +1,7 @@
+## Clavier, manette et règles lisibles — 24 décembre 2026
+
+Parties entières gagnées par l’interface dans Chromium sans fenêtre, journal comparé à une session témoin : campagne au clavier (1366 × 768), campagne à la manette simulée (360 × 740), voyage au clavier (1920 × 1080) et à la manette simulée (360 × 740 et 1366 × 768). Campagne au clavier à 3440 × 1440 jouée sans erreur jusqu’au douzième chapitre, puis arrêtée par la limite de temps du contrôle. Fenêtres ouvertes, lues et fermées au clavier et à la manette à 1366 et 360 px (16 points par appareil), pouvoir actif d’Eshara compris. 285 plateaux mesurés, 0 défaut. 349 tests réussis. Non vérifié : vraie manette, vrai téléphone, version Windows, actif des quatre autres héros par l’interface.
+
 ## Ouvertures illustrées — 4 novembre 2026
 
 Les douze introductions reprennent chacune l’illustration existante de leur objectif principal. La présentation utilise la zone de lecture défilante des fiches. Le rendu des douze panneaux et la présence des fichiers ont été vérifiés avec un DOM simulé.
