@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").repl
 
 test("the readability rules come last, so that no older layout covers a condition again", () => {
   const imports = [...read("../../src/ui/styles/index.css").matchAll(/@import "\.\/(.+?)";/g)].map((m) => m[1]);
-  assert.deepEqual(imports.slice(-3), ["phone-campaign-board.css", "board-readability.css", "short-window.css"]);
+  assert.deepEqual(imports.slice(-4), ["phone-campaign-board.css", "board-readability.css", "short-window.css", "screens-readability.css"]);
 });
 
 test("what a place brings to the main road is never cut", () => {
@@ -57,4 +57,8 @@ test("in a short window the board alone scrolls: the hand and the end of the tur
   assert.match(css, /\.v2-shell\.game-shell \{ height: 100dvh; min-height: 0; \}/);
   // The wide table starts exactly where the short window stops: no height without a layout.
   assert.match(read("../../src/ui/styles/table-layout.css"), /\(min-height: 700px\)/);
+});
+
+test("the warning of a definitive choice is light on its dark button", () => {
+  assert.match(read("../../src/ui/styles/screens-readability.css"), /button\.tactical-option small \{ color: #f0dcae; font-size: 12px; \}/);
 });

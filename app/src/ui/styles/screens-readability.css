@@ -1,0 +1,55 @@
+/* Screens and windows outside the board (checked by scripts/screens-readability.mjs). */
+
+/* The voyage's last story keeps between the rollers of its scroll at every width. */
+.result-screen .journey-story { padding-inline: calc(7% + 22px); }
+
+/* Campaign routes and ending: the sheet lies on the darkened scene, like the halt, instead of
+   a flat band cut off in the middle of the landscape on wide screens. */
+.campaign-stop:not(.campaign-halt) {
+  border-inline: 1px solid #9a7037;
+  box-shadow: 0 0 34px #0009, 0 0 0 100vmax #13212ab8;
+}
+
+/* The warning before a choice that cannot be undone was brown on brown. */
+.game-dialog .tactical-options button.tactical-option small { color: #f0dcae; font-size: 12px; }
+
+/* Titles receive the focus so that they are read aloud: they are not controls, no frame. */
+.screen-menu h1[tabindex="-1"]:focus-visible { outline: none; }
+
+/* Phones, upright or sideways: nothing to read under 11 px. */
+@media (max-width: 620px), (max-height: 499px) {
+  .game-dialog .bronze-token .token-health,
+  .bronze-token.reward-member-card .token-health,
+  .bronze-token.reward-member-card .token-health b,
+  .bronze-token.reward-member-card .domain-value b,
+  .bronze-token.reward-member-card .card-footer,
+  .reward-member-card .card-footer,
+  .reward-member-card .token-face b,
+  .caravan-select .caravan-option small,
+  .caravan-select .expedition-options :is(label, small),
+  .camp-screen :is(small, footer),
+  .route-screen :is(small, footer) { font-size: 11px; }
+}
+
+/* A phone held sideways: the cards offered, what they do and the button that takes them in one view. */
+@media (min-width: 621px) and (max-height: 499px) {
+  .game-dialog:has(> .card-draft) { padding: 6px 14px 0; max-height: 100dvh; }
+  .game-dialog > .card-draft h2 { margin: 0; font-size: 20px; }
+  .game-dialog > .card-draft > p { margin: 0; font-size: 12px; line-height: 1.25; }
+  .card-draft .draft-fan { --overlap: clamp(0px, calc((var(--n) - 5) * 8px), 38px); min-height: 0; padding: 22px 0 10px; }
+  .card-draft .draft-fan > .bronze-token.reward-member-card { --card-width: clamp(76px, calc(540px / var(--n)), 96px); }
+  .card-draft .draft-fan > .reward-member-card.is-picked { translate: 0 -8px; scale: 1.05; }
+  .game-dialog > .card-draft .draft-confirm {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    width: 100%;
+    padding: 10px 0 6px;
+    background: linear-gradient(#0b080500, #0b0805f2 12px);
+  }
+  .game-dialog > .card-draft .draft-detail { min-height: 0; margin: 0 0 4px; }
+  .game-dialog > .card-draft .draft-detail b { font-size: 16px; }
+  .game-dialog > .card-draft .draft-detail span { font-size: 13px; }
+  .card-draft .draft-take { min-height: 36px; padding-block: 6px; }
+  .game-dialog > .card-draft .decision-tools { margin: 2px 0 6px; }
+}
