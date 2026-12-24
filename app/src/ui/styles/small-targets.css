@@ -1,0 +1,19 @@
+/* The chapter name is the page title for screen readers; it keeps the look of the header line. */
+.v2-shell h1.v2-region-heading { margin-block: 0; text-wrap: wrap; }
+
+/* A finger needs at least 24 × 24 px. The drawn buttons keep their size: only the area
+   that answers grows, on the free side of each one. */
+@media (max-width: 1000px), (max-height: 700px) {
+  .v2-shell .v2-objective-info::after,
+  .v2-shell .resources .pile::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: max(100%, 28px);
+    height: max(100%, 28px);
+    transform: translate(-50%, -50%);
+  }
+  .v2-shell .resources .pile::after { height: 24px; }
+  .v2-shell .resources .pile { position: relative; }
+  .v2-shell .journal .journal-open { min-width: 28px; min-height: 25px; }
+}

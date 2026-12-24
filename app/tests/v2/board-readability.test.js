@@ -34,3 +34,18 @@ test("the player used by the interface checks crosses the five regions of a voya
   assert.equal(session.getState().phase, "won");
   assert.deepEqual([...regions], ["salt-region", "marsh", "oasis", "highlands", "canaan"]);
 });
+
+test("the rules and the legend of the signs scroll together: neither can squeeze the other out", () => {
+  assert.match(read("../../src/ui/v2/V2App.js"), /class="v2-detail-body" tabindex="0"[\s\S]{0,200}<ul class="v2-detail-list">/);
+  const css = read("../../src/ui/styles/typography.css");
+  assert.match(css, /\.v2-detail-body \{[^}]*overflow-y: auto;/);
+  assert.match(css, /\.v2-detail-body \.v2-detail-list \{ max-height: none;/);
+});
+
+test("Space ends the turn, it never spends the power that is focused", () => {
+  assert.doesNotMatch(read("../../src/ui/v2/RegionHand.js"), /\["Enter", " "\]/);
+});
+
+test("the board has a page title for screen readers", () => {
+  assert.match(read("../../src/ui/v2/V2App.js"), /<h1 class="v2-region-heading">/);
+});
