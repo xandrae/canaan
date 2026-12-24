@@ -42,8 +42,8 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 
 ### Critères de « version finale »
 
-- [x] Rien de ce qu’il faut lire ne se recouvre sur le plateau, en voyage et en campagne, à 360 × 740, 820 × 1180, 1366 × 768, 1920 × 1080 et 3440 × 1440, dans les 12 chapitres et les 7 régions (`node scripts/board-readability.mjs`, 285 plateaux mesurés, 0 défaut).
-- [ ] Sur téléphone, aucun texte utile au choix sous 11 px ; boutons d’au moins 24 × 24 px.
+- [x] Rien de ce qu’il faut lire ne se recouvre sur le plateau, en voyage et en campagne, à 360 × 740, 740 × 360, 820 × 1180, 1366 × 640, 1366 × 768, 1920 × 1080 et 3440 × 1440, dans les 12 chapitres et les 7 régions (`node scripts/board-readability.mjs`, 399 plateaux mesurés, 0 défaut) ; la main et « Fin du tour » restent toujours dans la fenêtre.
+- [x] Sur téléphone, aucun texte utile au choix sous 11 px ; boutons d’au moins 24 × 24 px (`node scripts/screens-readability.mjs` pour les écrans hors plateau ; sur le plateau, sceaux, piles et journal contrôlés). Reste à surveiller : noms des lieux (15 px de haut, doublés par le « i »).
 - [x] Une partie complète de voyage et une de campagne jouées par l’interface, de l’accueil à l’écran de fin, sans erreur, à la souris ; un chapitre entier au clavier et un à la manette simulée (`node scripts/play-through-ui.mjs --input keyboard` ou `gamepad`).
 - [ ] Avec une carte choisie, au moins 70 % de chaque lieu l’accepte ; aucun choix définitif pris par un seul clic accidentel.
 - [ ] axe-core : aucune alerte sérieuse, hors contrastes sur image vérifiés à l’œil.
@@ -66,16 +66,20 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 - [x] Règles en jeu : le texte était réduit à une hauteur nulle, seule la légende apparaissait, sans défiler. Même cause pour la fin de la fiche Trajet en campagne.
 - [x] Rendre visibles les archives d’anciennes règles et les effacer avec le profil, après confirmation.
 - [x] Petits boutons sur téléphone : « i » des lieux et piles répondent sur 24 px au moins.
-- [ ] Petits boutons sur téléphone, suite : sceaux de gain et de danger (35 × 21 px) et journal (21 px de haut) ; les lieux n’ont pas la place, il faut revoir leur disposition.
+- [x] Petits boutons sur téléphone, suite : sceaux de gain et de danger et journal répondent sur 26 px de haut, dessin inchangé.
 - [x] Titre principal (`h1`) absent du plateau pour les lecteurs d’écran.
-- [ ] Halte, choix de route et fin de campagne : fond beige collé à gauche sur écran très large sans le lanceur.
-- [ ] Téléphone tenu en largeur (740 × 360) : le plateau s’ouvre, mais la colonne de droite (vivres, piles, journal) perd son fond et se lit mal ; choix à vérifier.
+- [x] Choix de route et fin de campagne : bande beige coupée net dans le paysage sur écran large ; la feuille est posée sur la scène assombrie, comme la halte.
+- [x] Fenêtres de moins de 700 px de haut (téléphone tenu en largeur, petit portable, fenêtre réduite) : la main et « Fin du tour » sortaient de l’écran sans défilement possible, la partie était bloquée à la souris et au doigt. Corrigé par `short-window.css`.
 
 - [x] Écran de fin du voyage sur téléphone : le titre et la dernière ligne du récit touchent le bord déchiré du parchemin.
-- [ ] Appliquer la même mesure de lisibilité aux écrans hors plateau (halte, choix de route, fenêtres de choix, bilan).
+- [x] Appliquer la même mesure de lisibilité aux écrans hors plateau (`node scripts/screens-readability.mjs`, 35 écrans et fenêtres, cinq tailles). Corrigés : récit de fin de voyage sur les rouleaux du parchemin, avertissement « Approche irréversible » illisible, éventail de cartes coupé sur téléphone en largeur, textes de 7 à 10 px.
+- [ ] Passer axe-core sur les mêmes écrans et vérifier les sauvegardes abîmées par l’accueil (critères encore ouverts, avec celui des choix pris par un clic accidentel).
+- [x] Guide du premier tour : ses bulles restent dans la fenêtre à 740 × 360 et 1366 × 640.
 
 ### Priorité 3
 
+- [ ] Fenêtre de 1001 px et plus sur 500 px de haut : huit légers recouvrements de sceaux (`board-readability.mjs --sizes 1024x500`).
+- [ ] Glisser une carte vers un lieu hors de la partie visible du plateau : le plateau ne défile pas pendant le geste ; toucher la carte puis le lieu fonctionne.
 - [ ] Mesurer le chargement (images, polices, musiques) et la fluidité ; rien n’a été mesuré.
 - [ ] Scripts Playwright historiques qui attendent l’ancien menu interne.
 
@@ -91,6 +95,8 @@ Passages autonomes sur la branche `claude/ameliorations`, présentés dans une s
 - 24 décembre : la difficulté ne change qu’avec gauche et droite ; haut et bas quittent la rangée.
 - 24 décembre : l’offrande de l’autel s’atteint seulement en descendant depuis son lieu, pour ne pas la payer par accident.
 - 24 décembre : supprimer un profil efface aussi ses anciennes sauvegardes ; l’écran de confirmation en donne le nombre, et elles peuvent être exportées avant.
+
+- 24 décembre, quatrième passage : sous 700 px de haut, seul le plateau défile ; main, réserves et fin du tour restent visibles. Sous 500 px, main et registre passent à droite du plateau. Le défilement du plateau est normalement à éviter (AGENTS.md) ; ici, c’est cela ou des commandes hors d’atteinte.
 
 ### Questions pour l’utilisateur
 
