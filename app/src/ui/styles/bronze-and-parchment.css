@@ -929,11 +929,8 @@
   margin: 0 0 20px;
 }
 .game-dialog .v2-detail-list {
-  max-height: min(50dvh, 440px);
   margin: 0 0 22px;
   padding-left: 18px;
-  scrollbar-width: thin;
-  scrollbar-color: #a58249 transparent;
 }
 .game-dialog .v2-detail-list li::marker { color: #9a7037; }
 .game-dialog:has(.v2-detail-list) .primary-button {

@@ -730,9 +730,9 @@ export class V2App {
     const el = html(
       "<section><h2>" +
         esc(title) +
-        '</h2><ul class="v2-detail-list">' +
+        '</h2><div class="v2-detail-body" tabindex="0" role="region" aria-label="' + esc(title) + '"><ul class="v2-detail-list">' +
         lines.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ul>" + extra +
-        "</section>",
+        "</div></section>",
     );
     const art = illustrationUrl(artKey);
     if (art) el.querySelector('h2').after(html(`<img class="detail-illustration" src="${art}" alt="" width="360" height="160">`));

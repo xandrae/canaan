@@ -46,8 +46,8 @@ export function CampaignRoute(state, extraLines = []) {
     const note = i + 1 === index ? "Vous êtes ici" : i >= 3 && i < 3 + CAMPAIGN_CONFRONTATIONS.length && !id ? "Choisie depuis Tazir" : "";
     return `<li class="${status}"><span class="campaign-route-mark">${i + 1 < index ? "✓" : i + 1}</span><span>${esc(name)}${note ? `<small>${esc(note)}</small>` : ""}</span></li>`;
   }).join("");
-  const el = html(`<section class="campaign-route-sheet"><h2>Trajet de la campagne</h2><ol class="campaign-route">${items}</ol>` +
-    (extraLines.length ? `<ul class="v2-detail-list">${extraLines.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "") + "</section>");
+  const el = html(`<section class="campaign-route-sheet"><h2>Trajet de la campagne</h2><div class="v2-detail-body" tabindex="0" role="region" aria-label="Trajet de la campagne"><ol class="campaign-route">${items}</ol>` +
+    (extraLines.length ? `<ul class="v2-detail-list">${extraLines.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : "") + "</div></section>");
   return el;
 }
 
