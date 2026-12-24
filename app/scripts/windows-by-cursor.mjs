@@ -56,7 +56,9 @@ async function visit(kind) {
     const card = await focused();
     await roundTrip("fiche d’un membre", () => cursor.press("details"));
     expect(card === await focused(), "le curseur retrouve la même carte");
-    await cursor.press("up");
+    // The board is above the hand, or on its left on a phone held sideways.
+    const toBoard = height < 500 ? "left" : "up";
+    for (let i = 0; i < 6 && !(await page.evaluate(() => document.activeElement.closest(".objective"))); i++) await cursor.press(toBoard);
     const place = await focused();
     await roundTrip("fiche d’un lieu", () => cursor.press("details"));
     expect(place === await focused(), "le curseur retrouve le même lieu");

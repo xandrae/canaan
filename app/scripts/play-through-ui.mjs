@@ -38,7 +38,7 @@ const browser = await chromium.launch();
 const started = Date.now(), problems = [];
 let step = 0;
 const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 700, reducedMotion: "reduce" });
-page.setDefaultTimeout(15000);
+page.setDefaultTimeout(Number(arg("timeout", 15000)));
 page.on("pageerror", (e) => problems.push("erreur de page : " + e.message));
 page.on("console", (m) => m.type() === "error" && problems.push("console : " + m.text()));
 page.on("response", (r) => r.status() >= 400 && problems.push(`${r.status()} ${r.url()}`));
@@ -90,8 +90,14 @@ async function play(s, command) {
         await click(id("v2-card-" + command.cardId));
         if (isGlobalPower(findCard(s, command.cardId).card)) break;
         if (cursor) { await click(id("objective-" + command.objectiveId) + " .objective-target"); break; }
-        // The whole place takes the card: aim near its edge, not at the centre.
-        await page.locator(id("objective-" + command.objectiveId) + " .objective-target").click({ position: { x: 14, y: 40 } });
+        // The whole place takes the card: aim near its edge, not at the centre, below its name if needed.
+        const target = page.locator(id("objective-" + command.objectiveId) + " .objective-target");
+        await target.scrollIntoViewIfNeeded();
+        const y = await target.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return [40, 60, 80, 100].find((y) => document.elementFromPoint(r.left + 14, r.top + y) === el) ?? 40;
+        });
+        await target.click({ position: { x: 14, y } });
       }
       break;
     case "PAY_OBJECTIVE": await click(id("objective-" + command.objectiveId) + " [data-pay]"); break;

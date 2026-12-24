@@ -7,7 +7,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8").repl
 
 test("the readability rules come last, so that no older layout covers a condition again", () => {
   const imports = [...read("../../src/ui/styles/index.css").matchAll(/@import "\.\/(.+?)";/g)].map((m) => m[1]);
-  assert.deepEqual(imports.slice(-2), ["phone-campaign-board.css", "board-readability.css"]);
+  assert.deepEqual(imports.slice(-3), ["phone-campaign-board.css", "board-readability.css", "short-window.css"]);
 });
 
 test("what a place brings to the main road is never cut", () => {
@@ -48,4 +48,13 @@ test("Space ends the turn, it never spends the power that is focused", () => {
 
 test("the board has a page title for screen readers", () => {
   assert.match(read("../../src/ui/v2/V2App.js"), /<h1 class="v2-region-heading">/);
+});
+
+test("in a short window the board alone scrolls: the hand and the end of the turn stay in it", () => {
+  const css = read("../../src/ui/styles/short-window.css");
+  assert.match(css, /@media \(min-width: 621px\) and \(max-height: 699px\)/);
+  assert.match(css, /\.v2-shell \.board \{[^}]*overflow: hidden auto;/);
+  assert.match(css, /\.v2-shell\.game-shell \{ height: 100dvh; min-height: 0; \}/);
+  // The wide table starts exactly where the short window stops: no height without a layout.
+  assert.match(read("../../src/ui/styles/table-layout.css"), /\(min-height: 700px\)/);
 });
